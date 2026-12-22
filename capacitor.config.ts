@@ -10,6 +10,10 @@ const config: CapacitorConfig = {
   appId: 'app.acaciaeveryday',
   appName: 'ACACIA',
   webDir: 'dist',
+  ios: {
+    // 由 NotificationGate.swift 在 App 啟動時就接收通知動作，不等畫面載入
+    handleApplicationNotifications: false,
+  },
 }
 
 export default config

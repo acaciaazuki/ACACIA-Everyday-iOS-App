@@ -37,7 +37,12 @@ FAILED=0
 run() {
   local name="$1"
   shift
-  "${XC[@]}" -resultBundlePath "$OUT/$name.xcresult" "$@" test-without-building || { echo "::error::$name 測試失敗"; FAILED=1; }
+  "${XC[@]}" -resultBundlePath "$OUT/$name.xcresult" "$@" test-without-building || {
+    echo "::error::$name 測試失敗"
+    FAILED=1
+    xcrun xcresulttool get test-results summary --path "$OUT/$name.xcresult" || true
+    xcrun simctl spawn "$UDID" log show --last 15m --style compact --predicate 'subsystem == "app.acaciaeveryday"' || true
+  }
 }
 run ui -only-testing:$UI/testConsentPersistenceAndReminderWhenClosed
 # 延後的通知 10 分鐘後就會跳出，要在地點測試之前檢查

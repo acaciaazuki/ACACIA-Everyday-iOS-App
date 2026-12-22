@@ -104,7 +104,7 @@ final class AppFlowTests: XCTestCase {
         XCTAssertTrue(expanded, "展開通知後應該有延後按鈕")
         shot("8-延後按鈕")
         snooze.tap()
-        sleep(3)
+        sleep(10) // App 是關著的，等系統在背景叫醒它處理完；測試一結束就會被關掉
         XCTAssertNotEqual(app.state, .runningForeground, "延後不應該打開 App")
     }
 

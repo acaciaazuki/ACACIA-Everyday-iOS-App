@@ -14,9 +14,9 @@ import { useAppStore } from '../store/useAppStore'
 
 /** iOS 每個 App 最多排 64 個通知，留幾個給「10 分鐘後再提醒」與防遺漏提醒 */
 export const MAX_SCHEDULED = 58
-/** 行程提醒的編號範圍 [1, 2^30)；更大的編號留給延後提醒（AcaciaViewController.swift）與防遺漏提醒 */
+/** 行程提醒的編號範圍 [1, 2^30)；更大的編號留給延後提醒（NotificationGate.swift）與防遺漏提醒 */
 const EVENT_ID_LIMIT = 2 ** 30
-/** 通知類型與延後按鈕的代碼，跟 ios/App/App/AcaciaViewController.swift 一致 */
+/** 通知類型與延後按鈕的代碼，跟 ios/App/App/NotificationGate.swift 一致 */
 const EVENT_ACTION_TYPE = 'acacia-event'
 const SNOOZE_ACTION = 'acacia-snooze-10'
 

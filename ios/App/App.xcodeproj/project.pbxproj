@@ -17,6 +17,7 @@
 		50B271D11FEDC1A000F3C39B /* public in Resources */ = {isa = PBXBuildFile; fileRef = 50B271D01FEDC1A000F3C39B /* public */; };
 		5B6E3E51E0CE93828124D15C /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = 17499077BE5610B6FDF35E4D /* InfoPlist.strings */; };
 		86CB6B5903ED0E65B815C812 /* AcaciaViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8096B2F57F970FD80A8E732D /* AcaciaViewController.swift */; };
+		59D55FB0031541E2AB61AD49 /* NotificationGate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 368071D0F1214514844693BC /* NotificationGate.swift */; };
 		BED09534CE884C6FB9E97A97 /* BackgroundPlacesPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = C534B723FB2243FC9FB91DAF /* BackgroundPlacesPlugin.swift */; };
 		CA5A66A5E58D44418F7AB482 /* PlaceMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 059B700083CB4D9CBDC6CBDD /* PlaceMonitor.swift */; };
 		9582B6832FE993A70072D4E8 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9582B6822FE993A50072D4E8 /* SceneDelegate.swift */; };
@@ -63,6 +64,7 @@
 		596863BCE2BE96BC90D2B678 /* en */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		76E6936504A0949E3F243C4D /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; includeInIndex = 1; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		8096B2F57F970FD80A8E732D /* AcaciaViewController.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AcaciaViewController.swift; sourceTree = "<group>"; };
+		368071D0F1214514844693BC /* NotificationGate.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = NotificationGate.swift; sourceTree = "<group>"; };
 		C534B723FB2243FC9FB91DAF /* BackgroundPlacesPlugin.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = BackgroundPlacesPlugin.swift; sourceTree = "<group>"; };
 		059B700083CB4D9CBDC6CBDD /* PlaceMonitor.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PlaceMonitor.swift; sourceTree = "<group>"; };
 		811D9BB826F20FC9D0FBDCF7 /* AppUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = AppUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -133,6 +135,7 @@
 				2FAD9762203C412B000D30F8 /* config.xml */,
 				50B271D01FEDC1A000F3C39B /* public */,
 				8096B2F57F970FD80A8E732D /* AcaciaViewController.swift */,
+				368071D0F1214514844693BC /* NotificationGate.swift */,
 				C534B723FB2243FC9FB91DAF /* BackgroundPlacesPlugin.swift */,
 				059B700083CB4D9CBDC6CBDD /* PlaceMonitor.swift */,
 				76E6936504A0949E3F243C4D /* PrivacyInfo.xcprivacy */,
@@ -311,6 +314,7 @@
 				504EC3081FED79650016851F /* AppDelegate.swift in Sources */,
 				9582B6832FE993A70072D4E8 /* SceneDelegate.swift in Sources */,
 				86CB6B5903ED0E65B815C812 /* AcaciaViewController.swift in Sources */,
+				59D55FB0031541E2AB61AD49 /* NotificationGate.swift in Sources */,
 				BED09534CE884C6FB9E97A97 /* BackgroundPlacesPlugin.swift in Sources */,
 				CA5A66A5E58D44418F7AB482 /* PlaceMonitor.swift in Sources */,
 			);

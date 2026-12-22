@@ -7,6 +7,8 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     var window: UIWindow?
 
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
+        // 通知動作要在啟動完成之前接上，App 關著時按的按鈕才不會漏掉
+        NotificationGate.shared.start()
         // 要在啟動時馬上接上：App 可能是系統為了「到達／離開地點」在背景叫醒的
         PlaceMonitor.shared.start()
         return true

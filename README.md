@@ -82,7 +82,7 @@ Xcode 開啟後選擇模擬器或你的 iPhone，按 ▶ 執行。
 src/                 共用程式（來自網頁版）
   adapters/          平台轉接層：儲存、通知、定位、匯出
   native/            iOS 功能：通知排程、定位、分享、震動、狀態列
-ios/App/App/         原生專案（AcaciaViewController.swift：延後提醒、底色）
+ios/App/App/         原生專案（NotificationGate.swift：延後提醒；PlaceMonitor.swift：地點提醒；AcaciaViewController.swift：主畫面）
 ios/App/AppUITests/  模擬器流程測試
 scripts/             圖示、同步、測試腳本
 UPSTREAM_COMMIT      目前帶入的網頁版版本
