@@ -56,6 +56,7 @@ final class AppFlowTests: XCTestCase {
         app.launch()
         let agree = app.webViews.buttons["同意並開始使用"]
         XCTAssertTrue(agree.waitForExistence(timeout: 90))
+        XCTAssertTrue(element("同意紀錄只存在這台裝置的 App 裡").exists, "同意畫面應該使用 App 的說法")
         shot("1-同意畫面")
         agree.tap()
         XCTAssertTrue(element("看牙醫").waitForExistence(timeout: 30), "今天頁應該顯示存在 App 檔案裡的行程")

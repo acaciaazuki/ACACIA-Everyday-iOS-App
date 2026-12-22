@@ -12,7 +12,7 @@ const en: PolicyDoc = {
   toc: 'Contents',
   summaryTitle: 'At a glance',
   summary: [
-    'You can use every feature without creating an account. By default, your data is stored only in this device’s browser (IndexedDB).',
+    'You can use every feature without creating an account. By default, your data is stored only on this device: in the browser (IndexedDB) for the web version, and in the app’s own files for the iOS app.',
     'If you turn on Google sync, your data is stored only in the app-specific folder of your own Google Drive. We run no server or database that holds your data, and we cannot see it.',
     'Location is used only to detect arriving at or leaving a place for “Don’t-forget reminders” and to calculate distances when you sort “Favorite places” by distance. It is processed on your device and never sent to us or any third party.',
     'No ads, no analytics, no trackers. We never sell or share your data.',
@@ -78,6 +78,7 @@ const en: PolicyDoc = {
           list: [
             'Your main data is stored in the browser’s IndexedDB (entry acacia-next in the default keyval-store database).',
             'Automatic backup snapshots are stored in a separate IndexedDB database (acacia-backups). Up to the 7 most recent are kept; older ones are deleted automatically.',
+            'iOS app: your main data and automatic backup snapshots are stored instead as files in the app’s private folder on this device, which other apps cannot read. Your consent record and the data used to detect reminder places in the background (place coordinates, active hours, reminder text and the most recent alert described in 2.2) are stored in the app’s system preferences (UserDefaults). If you use iCloud Backup or back up your iPhone to a computer, this data is included under Apple’s backup system and kept in your own Apple account or computer; we cannot access it. Deleting the app deletes this data from the device.',
             'Small preferences are stored in localStorage, and the Google access token in sessionStorage (see 2.1). localStorage also stores an irreversible one-way SHA-256 hash of the Google account identifier last synced on this device (never your raw account ID, name, or email), so we can ask you first when a different account signs in and avoid mixing different people’s data. It is deleted by “Delete all data” or “Sign out and erase local data”.',
             'Offline cache: only after you click “Agree and start”, the web version registers a Service Worker, requests persistent storage, and uses Cache Storage to keep program and self-hosted font files (pages, code, styles, fonts, and icons) so the app opens offline. The cache contains none of your personal data, and erasing local data deletes the cache and unregisters the Service Worker.',
           ],
@@ -96,7 +97,7 @@ const en: PolicyDoc = {
         {
           list: [
             'All connections between your browser and Google use HTTPS (TLS) encryption. Data travels directly between your device and Google, never through our servers.',
-            'ACACIA itself does not add end-to-end encryption. Local data is stored as JSON in your browser, protected by your operating system and browser; cloud files are stored in your Drive under Google’s security measures. We recommend using a screen lock and not signing in to sync on shared computers.',
+            'ACACIA itself does not add end-to-end encryption. Local data is stored as JSON in your browser (or in the app’s files for the iOS app), protected by your operating system and browser; cloud files are stored in your Drive under Google’s security measures. We recommend using a screen lock and not signing in to sync on shared computers.',
           ],
         },
         { sub: '3.4 We do not hold your data' },
@@ -136,7 +137,7 @@ const en: PolicyDoc = {
       blocks: [
         {
           list: [
-            'Local data: kept until you delete it in the app, use “Delete all data”, or clear the browser’s site data.',
+            'Local data: kept until you delete it in the app, use “Delete all data”, clear the browser’s site data, or delete the iOS app.',
             'Automatic backups: up to 7 on your device, with the oldest removed automatically; the Drive backup slot keeps only the latest one.',
             'Cloud sync files: kept in your Google Drive until you delete them (see Section 6).',
             'Google access token: about one hour at most; deleted when you close the tab or sign out.',

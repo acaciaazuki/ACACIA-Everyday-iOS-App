@@ -8,6 +8,7 @@ import { nativeNotify, refreshNotifyState, startEventNotifications } from './not
 import { startBackgroundPlaces } from './places'
 import { shareFile } from './share'
 import { startStatusBar } from './statusBar'
+import { applyNativeTexts } from './texts'
 
 /** 讀取通知權限最多等多久（毫秒）：原生端沒有回應時照樣顯示畫面 */
 const READY_TIMEOUT_MS = 1500
@@ -17,6 +18,7 @@ const READY_TIMEOUT_MS = 1500
  * 畫面與資料邏輯跟網頁版共用，原生相關的程式都集中在 src/native/。
  */
 export async function startNative() {
+  applyNativeTexts()
   setNotifyAdapter(nativeNotify)
   setLocationAdapter(nativeLocation)
   setFileSaver((text, name) => void shareFile(text, name))

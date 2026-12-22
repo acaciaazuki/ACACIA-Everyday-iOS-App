@@ -7,7 +7,7 @@ export const ko: PolicyDoc = {
   toc: '목차',
   summaryTitle: '핵심 요약',
   summary: [
-    '회원가입 없이 모든 기능을 사용할 수 있습니다. 데이터는 기본적으로 이 기기의 브라우저(IndexedDB)에만 저장됩니다.',
+    '회원가입 없이 모든 기능을 사용할 수 있습니다. 데이터는 기본적으로 이 기기에만 저장됩니다. 웹 버전은 브라우저(IndexedDB)에, iOS 앱은 앱 전용 파일에 저장합니다.',
     'Google 클라우드 동기화를 켜면 데이터는 본인의 Google Drive 앱 전용 폴더에만 저장됩니다. 당사는 데이터를 보관하는 서버나 데이터베이스를 운영하지 않으며 내용을 볼 수도 없습니다.',
     '위치 정보는 「분실 방지 알림」의 도착·출발 감지와 「즐겨찾는 장소」의 거리순 정렬 계산에만 기기 내에서 사용되며, 당사나 제3자에게 전송되지 않습니다.',
     '광고, 분석 도구, 추적기를 일절 사용하지 않으며 데이터를 판매하거나 공유하지 않습니다.',
@@ -73,6 +73,7 @@ export const ko: PolicyDoc = {
           list: [
             '주요 데이터는 브라우저의 IndexedDB(기본 데이터베이스 keyval-store 내 acacia-next 항목)에 저장됩니다.',
             '자동 백업 스냅샷은 별도의 IndexedDB 데이터베이스(acacia-backups)에 최신 7개까지 보관되며 오래된 항목은 자동 삭제됩니다.',
+            'iOS 앱: 주요 데이터와 자동 백업 스냅샷은 이 기기의 앱 전용 폴더에 파일로 저장되며 다른 앱은 읽을 수 없습니다. 동의 기록과 분실 방지 알림의 백그라운드 감지용 데이터(장소 좌표, 시간대, 알림 문구, 2.2에 설명된 최근 작동 기록)는 앱의 시스템 환경설정(UserDefaults)에 저장됩니다. iCloud 백업이나 컴퓨터로 iPhone 백업을 사용하는 경우 이 데이터는 Apple의 방식에 따라 함께 백업되어 본인의 Apple 계정 또는 컴퓨터에 보관되며, 당사는 접근할 수 없습니다. 앱을 삭제하면 기기에 있는 이 데이터도 삭제됩니다.',
             '소규모 설정은 localStorage에, Google 액세스 토큰은 sessionStorage에 저장됩니다(2.1 참조). 다른 계정 로그인 시 데이터 혼합을 방지하기 위해 마지막 동기화 계정 식별자의 단방향 SHA-256 해시값(원본 계정 ID·이름·이메일 제외)만 localStorage에 기록되며 전체 삭제 시 함께 지워집니다.',
             '오프라인 캐시: 약관에 동의한 뒤에만 Service Worker를 등록하고 프로그램 및 자체 호스팅 글꼴 파일만 Cache Storage에 보관하며, 로컬 데이터 삭제 시 캐시와 함께 Service Worker 등록도 해제됩니다.',
           ],
@@ -131,7 +132,7 @@ export const ko: PolicyDoc = {
       blocks: [
         {
           list: [
-            '로컬 데이터: 앱에서 삭제하거나 「모든 데이터 삭제」 또는 브라우저 사이트 데이터를 지울 때까지 보관됩니다.',
+            '로컬 데이터: 앱에서 삭제하거나 「모든 데이터 삭제」 또는 브라우저 사이트 데이터를 지우거나 iOS 앱을 삭제할 때까지 보관됩니다.',
             '자동 백업: 기기에 최대 7개 보관되며 Drive 백업 슬롯에는 최신 1개만 유지됩니다.',
             '클라우드 동기화 파일: 직접 삭제할 때까지 Google Drive에 보관됩니다(6절 참조).',
             'Google 액세스 토큰: 최대 약 1시간 유효하며 탭 종료 또는 로그아웃 시 삭제됩니다.',
@@ -191,7 +192,7 @@ export const fr: PolicyDoc = {
   toc: 'Sommaire',
   summaryTitle: 'En bref',
   summary: [
-    'Toutes les fonctionnalités sont accessibles sans créer de compte. Par défaut, vos données restent uniquement dans le navigateur de cet appareil (IndexedDB).',
+    'Toutes les fonctionnalités sont accessibles sans créer de compte. Par défaut, vos données restent uniquement sur cet appareil : dans le navigateur (IndexedDB) pour la version web, dans les fichiers propres à l’app pour l’app iOS.',
     'Si vous activez la synchronisation Google, vos données sont enregistrées uniquement dans le dossier dédié à l’application de votre propre Google Drive. Nous n’exploitons aucun serveur ni base de données contenant vos données.',
     'La géolocalisation sert uniquement aux rappels anti-oubli (arrivée/départ) et au tri par distance de vos lieux favoris ; tout est calculé sur votre appareil et jamais envoyé à des tiers.',
     'Aucune publicité, aucun outil d’analyse ni traceur. Nous ne vendons ni ne partageons jamais vos données.',
@@ -257,6 +258,7 @@ export const fr: PolicyDoc = {
           list: [
             'Vos données principales sont stockées dans l’IndexedDB du navigateur (entrée acacia-next de la base par défaut keyval-store).',
             'Les sauvegardes automatiques sont conservées dans une base IndexedDB distincte (acacia-backups), jusqu’aux 7 plus récentes.',
+            'App iOS : vos données principales et les sauvegardes automatiques sont enregistrées sous forme de fichiers dans le dossier privé de l’app sur cet appareil, inaccessible aux autres apps. L’enregistrement de votre accord et les données servant à détecter les lieux des rappels en arrière-plan (coordonnées, plages horaires, texte du rappel et dernier déclenchement décrit au 2.2) sont conservés dans les préférences système de l’app (UserDefaults). Si vous utilisez la sauvegarde iCloud ou sauvegardez votre iPhone sur un ordinateur, ces données y sont incluses selon le système d’Apple et conservées dans votre propre compte Apple ou sur votre ordinateur ; nous n’y avons pas accès. Supprimer l’app efface ces données de l’appareil.',
             'Les préférences légères sont dans localStorage et le jeton Google dans sessionStorage (voir 2.1). Seule une empreinte unidirectionnelle SHA-256 du dernier compte synchronisé (sans identifiant brut, nom ni e-mail) est conservée localement pour éviter de mélanger deux comptes et supprimée lors de l’effacement complet.',
             'Cache hors ligne : enregistré uniquement après votre accord, le Service Worker et Cache Storage ne conservent que les fichiers du programme et les polices auto-hébergées, et sont désinscrit/vidé lors de l’effacement local.',
           ],
@@ -315,7 +317,7 @@ export const fr: PolicyDoc = {
       blocks: [
         {
           list: [
-            'Données locales : conservées jusqu’à leur suppression dans l’application ou l’effacement des données du navigateur.',
+            'Données locales : conservées jusqu’à leur suppression dans l’application, l’effacement des données du navigateur ou la suppression de l’app iOS.',
             'Sauvegardes automatiques : jusqu’à 7 sur l’appareil et la plus récente dans l’emplacement de sauvegarde Drive.',
             'Fichiers Google Drive : conservés jusqu’à leur suppression par vos soins (section 6).',
             'Jeton d’accès Google : valide environ une heure maximum, supprimé à la fermeture de l’onglet ou à la déconnexion.',
@@ -375,7 +377,7 @@ export const de: PolicyDoc = {
   toc: 'Inhalt',
   summaryTitle: 'Auf einen Blick',
   summary: [
-    'Alle Funktionen sind ohne Registrierung nutzbar. Standardmäßig werden Ihre Daten ausschließlich im Browser dieses Geräts (IndexedDB) gespeichert.',
+    'Alle Funktionen sind ohne Registrierung nutzbar. Standardmäßig werden Ihre Daten ausschließlich auf diesem Gerät gespeichert: in der Web-Version im Browser (IndexedDB), in der iOS-App in den eigenen Dateien der App.',
     'Wenn Sie die Google-Synchronisierung aktivieren, werden Daten nur im App-spezifischen Ordner Ihres eigenen Google Drive abgelegt. Wir betreiben keine eigenen Server oder Datenbanken für Ihre Inhalte.',
     'Standortdaten werden ausschließlich lokal auf Ihrem Gerät für „Nicht-vergessen-Erinnerungen“ und die Entfernungssortierung Ihrer Lieblingsorte berechnet und niemals übertragen.',
     'Keine Werbung, keine Analyse-Tools, keine Tracker. Wir verkaufen oder teilen Ihre Daten niemals.',
@@ -441,6 +443,7 @@ export const de: PolicyDoc = {
           list: [
             'Ihre Hauptdaten liegen in der IndexedDB des Browsers (Eintrag acacia-next in der Standarddatenbank keyval-store).',
             'Automatische Backup-Snapshots werden in einer separaten IndexedDB-Datenbank (acacia-backups) mit bis zu 7 Versionen gespeichert.',
+            'iOS-App: Ihre Hauptdaten und die automatischen Backup-Snapshots werden stattdessen als Dateien im privaten Ordner der App auf diesem Gerät gespeichert, auf den andere Apps keinen Zugriff haben. Ihre Zustimmung und die Daten zur Erkennung von Erinnerungsorten im Hintergrund (Koordinaten, Zeitfenster, Erinnerungstext und die in 2.2 beschriebene letzte Auslösung) liegen in den Systemeinstellungen der App (UserDefaults). Wenn Sie das iCloud-Backup nutzen oder Ihr iPhone auf einem Computer sichern, werden diese Daten nach dem Verfahren von Apple mitgesichert und in Ihrem eigenen Apple-Account oder auf Ihrem Computer aufbewahrt; wir haben keinen Zugriff darauf. Beim Löschen der App werden diese Daten vom Gerät entfernt.',
             'Kleine Einstellungen liegen im localStorage, das Google-Token im sessionStorage (siehe 2.1). Ein nicht umkehrbarer SHA-256-Hash des zuletzt synchronisierten Kontos (ohne Roh-ID, Namen oder E-Mail) verhindert versehentliches Zusammenführen verschiedener Konten und wird beim vollständigen Löschen entfernt.',
             'Offline-Cache: erst nach Ihrer Zustimmung registriert der Dienst den Service Worker und speichert Programmdateien sowie selbst gehostete Schriftarten im Cache Storage; beim lokalen Löschen wird auch der Service Worker abgemeldet.',
           ],
@@ -499,7 +502,7 @@ export const de: PolicyDoc = {
       blocks: [
         {
           list: [
-            'Lokale Daten: bleiben erhalten, bis Sie diese in der App löschen oder die Browser-Website-Daten leeren.',
+            'Lokale Daten: bleiben erhalten, bis Sie diese in der App löschen, die Browser-Website-Daten leeren oder die iOS-App löschen.',
             'Automatische Backups: bis zu 7 lokal auf dem Gerät sowie jeweils das neueste im Drive-Backup-Slot.',
             'Cloud-Dateien: bleiben in Ihrem Google Drive, bis Sie sie löschen (Abschnitt 6).',
             'Google-Zugriffstoken: höchstens etwa eine Stunde gültig; wird beim Schließen des Tabs oder Abmelden gelöscht.',
