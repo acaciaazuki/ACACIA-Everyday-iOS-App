@@ -32,8 +32,16 @@ json.dump(json.dumps({"state": {"events": [event], "reminders": [reminder]}, "ve
 PY
 
 UI=AppUITests/AppFlowTests
-"${XC[@]}" -resultBundlePath "$OUT/ui.xcresult" -only-testing:$UI/testConsentPersistenceAndReminderWhenClosed test-without-building
+FAILED=0
+# 一項失敗仍繼續跑其他項目，一次看到全部問題；最後只要有失敗就回報失敗
+run() {
+  local name="$1"
+  shift
+  "${XC[@]}" -resultBundlePath "$OUT/$name.xcresult" "$@" test-without-building || { echo "::error::$name 測試失敗"; FAILED=1; }
+}
+run ui -only-testing:$UI/testConsentPersistenceAndReminderWhenClosed
 # 延後的通知 10 分鐘後就會跳出，要在地點測試之前檢查
-TEST_RUNNER_EXPECT_SNOOZED=1 "${XC[@]}" -resultBundlePath "$OUT/unit.xcresult" -only-testing:AppTests test-without-building
-"${XC[@]}" -resultBundlePath "$OUT/places.xcresult" -only-testing:$UI/testLeavingPlaceWhenClosed test-without-building
+TEST_RUNNER_EXPECT_SNOOZED=1 run unit -only-testing:AppTests
+run places -only-testing:$UI/testLeavingPlaceWhenClosed
+[ "$FAILED" = 0 ] || exit 1
 echo "iOS 測試全部通過"

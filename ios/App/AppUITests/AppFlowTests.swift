@@ -15,6 +15,23 @@ final class AppFlowTests: XCTestCase {
         app.webViews.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch
     }
 
+    /// 通知橫幅用文字找：不同 iOS 版本的元素類型與代號不一樣
+    private func notification(_ text: String) -> XCUIElement {
+        springboard.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch
+    }
+
+    /// 找不到橫幅時，留下通知中心的畫面與元素清單，分辨是沒送出還是沒認出來
+    private func recordNotificationCenter() {
+        let top = springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.005))
+        top.press(forDuration: 0.1, thenDragTo: springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.8)))
+        sleep(2)
+        shot("失敗時的通知中心")
+        let tree = XCTAttachment(string: springboard.debugDescription)
+        tree.name = "失敗時的元素清單"
+        tree.lifetime = .keepAlways
+        add(tree)
+    }
+
     private func shot(_ name: String) {
         let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
         attachment.name = name
@@ -58,8 +75,10 @@ final class AppFlowTests: XCTestCase {
 
         // 完全關掉 App，時間到仍然會跳通知，而且可以直接延後
         app.terminate()
-        let banner = springboard.otherElements["NotificationShortLookView"].firstMatch
-        XCTAssertTrue(banner.waitForExistence(timeout: 420), "App 關掉後沒有收到行程提醒")
+        let banner = notification("看牙醫")
+        let received = banner.waitForExistence(timeout: 420)
+        if !received { recordNotificationCenter() }
+        XCTAssertTrue(received, "App 關掉後沒有收到行程提醒")
         shot("7-關掉App也收到提醒")
         banner.press(forDuration: 1.5)
         let snooze = springboard.buttons["10 分鐘後再提醒"].firstMatch
@@ -96,12 +115,14 @@ final class AppFlowTests: XCTestCase {
         sleep(15) // 讓系統先確認人在公司裡
 
         app.terminate()
-        let banner = springboard.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "離開公司")).firstMatch
+        let banner = notification("離開公司")
         for step in 1...24 where !banner.exists {
             move(to: 25.033 + 0.01 * Double(step))
             _ = banner.waitForExistence(timeout: 10)
         }
-        XCTAssertTrue(banner.exists, "App 關掉後離開地點沒有收到提醒")
+        let received = banner.exists
+        if !received { recordNotificationCenter() }
+        XCTAssertTrue(received, "App 關掉後離開地點沒有收到提醒")
         shot("3-關掉App離開地點也收到提醒")
         banner.tap()
         XCTAssertTrue(element("請確認帶齊").waitForExistence(timeout: 60), "點通知應該打開 App 並顯示可以勾選的提醒")
