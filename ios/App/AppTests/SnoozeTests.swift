@@ -26,6 +26,14 @@ final class SnoozeTests: XCTestCase {
         XCTAssertEqual(SnoozeNotificationHandler.snoozedRequest(from: request(id: id, extra: [:])).identifier, id)
     }
 
+    /// 行程通知用的類型與延後按鈕真的登記在系統裡（介面測試時已經同意條款、開啟過 App）
+    func testSnoozeActionIsRegistered() async throws {
+        try XCTSkipUnless(ProcessInfo.processInfo.environment["EXPECT_SNOOZED"] == "1", "只在介面測試之後檢查")
+        let categories = await UNUserNotificationCenter.current().notificationCategories()
+        let actions = categories.first { $0.identifier == "acacia-event" }?.actions ?? []
+        XCTAssertEqual(actions.map(\.identifier), [SnoozeNotificationHandler.actionId])
+    }
+
     /// 在 AppUITests 按過「10 分鐘後再提醒」之後執行（CI 會設定環境變數），確認系統真的排了延後的通知
     func testSnoozedNotificationIsPending() async throws {
         try XCTSkipUnless(ProcessInfo.processInfo.environment["EXPECT_SNOOZED"] == "1", "只在介面測試之後檢查")

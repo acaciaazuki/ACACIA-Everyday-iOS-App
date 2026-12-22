@@ -22,12 +22,20 @@ final class AppFlowTests: XCTestCase {
 
     /// 找不到橫幅時，留下通知中心的畫面與元素清單，分辨是沒送出還是沒認出來
     private func recordNotificationCenter() {
+        openNotificationCenter()
+        record("失敗時的通知中心")
+    }
+
+    private func openNotificationCenter() {
         let top = springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.005))
         top.press(forDuration: 0.1, thenDragTo: springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.8)))
         sleep(2)
-        shot("失敗時的通知中心")
+    }
+
+    private func record(_ name: String) {
+        shot(name)
         let tree = XCTAttachment(string: springboard.debugDescription)
-        tree.name = "失敗時的元素清單"
+        tree.name = "\(name)：元素清單"
         tree.lifetime = .keepAlways
         add(tree)
     }
@@ -80,9 +88,19 @@ final class AppFlowTests: XCTestCase {
         if !received { recordNotificationCenter() }
         XCTAssertTrue(received, "App 關掉後沒有收到行程提醒")
         shot("7-關掉App也收到提醒")
-        banner.press(forDuration: 1.5)
-        let snooze = springboard.buttons["10 分鐘後再提醒"].firstMatch
-        XCTAssertTrue(snooze.waitForExistence(timeout: 10))
+        // 展開通知才看得到按鈕：把橫幅往下拉；橫幅已經收起來就到通知中心長按
+        let snooze = notification("10 分鐘後再提醒")
+        let grip = banner.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        grip.press(forDuration: 0.1, thenDragTo: grip.withOffset(CGVector(dx: 0, dy: 300)))
+        if !snooze.waitForExistence(timeout: 5) {
+            shot("橫幅往下拉之後")
+            openNotificationCenter()
+            shot("通知中心")
+            if banner.waitForExistence(timeout: 5) { banner.press(forDuration: 2) }
+        }
+        let expanded = snooze.waitForExistence(timeout: 10)
+        if !expanded { record("找不到延後按鈕") }
+        XCTAssertTrue(expanded, "展開通知後應該有延後按鈕")
         shot("8-延後按鈕")
         snooze.tap()
         sleep(3)
