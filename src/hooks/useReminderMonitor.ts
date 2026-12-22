@@ -2,16 +2,26 @@ import { useEffect, useRef } from 'react'
 import { getLocationAdapter } from '../adapters/geofence'
 import { showNotification } from '../adapters/notify'
 import { createTracker, hasCoords, type FireEvent } from '../core/reminders'
+import type { Reminder } from '../core/schema'
 import i18n from '../i18n'
 import { useAppStore } from '../store/useAppStore'
 import { useReminderRuntime } from '../store/useReminderRuntime'
 
-/** 發出一次提醒：頁面內橫幅 + 系統通知。測試按鈕與真正的進出偵測共用 */
-export function fireReminder({ reminder, kind }: FireEvent) {
-  useReminderRuntime.getState().push(reminder, kind)
+/** 同一條規則同一個方向的通知會互相取代 */
+export const reminderTag = (r: Reminder, kind: FireEvent['kind']) => `reminder:${r.id}:${kind}`
+
+/** 系統通知的文字 */
+export function reminderMessage(r: Reminder, kind: FireEvent['kind']) {
   const t = i18n.t.bind(i18n)
-  const items = reminder.items.join(t('reminders.itemSep'))
-  showNotification(t('reminders.notify.title'), t(`reminders.notify.${kind}`, { place: reminder.place, items }), `reminder:${reminder.id}:${kind}`)
+  return { title: t('reminders.notify.title'), body: t(`reminders.notify.${kind}`, { place: r.place, items: r.items.join(t('reminders.itemSep')) }) }
+}
+
+/** 發出一次提醒：頁面內橫幅 + 系統通知。測試按鈕與真正的進出偵測共用 */
+export function fireReminder({ reminder, kind }: FireEvent, notify = true) {
+  useReminderRuntime.getState().push(reminder, kind)
+  if (!notify) return
+  const { title, body } = reminderMessage(reminder, kind)
+  showNotification(title, body, reminderTag(reminder, kind))
 }
 
 /**
@@ -36,12 +46,27 @@ export function useReminderMonitor() {
       return
     }
     setStatus('watching')
-    return adapter.watch(
+    const bg = adapter.background
+    const stop = adapter.watch(
       (fix) => {
+        // 不在畫面上時由系統偵測，這裡不處理，避免同一次進出通知兩次
+        if (bg?.isOn() && document.hidden) return
         setStatus('watching')
-        for (const e of tracker.current.update(useAppStore.getState().reminders, fix, new Date())) fireReminder(e)
+        for (const e of tracker.current.update(useAppStore.getState().reminders, fix, new Date())) {
+          if (bg?.isOn()) void bg.claim(e.reminder.id, e.kind).then((fresh) => fireReminder(e, fresh))
+          else fireReminder(e)
+        }
       },
       (err) => setStatus(err === 'denied' ? 'denied' : 'error'),
     )
+    // 離開畫面期間的進出系統已經提醒過，回來後從目前位置重新開始判斷
+    const restart = () => {
+      if (bg?.isOn()) tracker.current = createTracker()
+    }
+    document.addEventListener('visibilitychange', restart)
+    return () => {
+      document.removeEventListener('visibilitychange', restart)
+      stop()
+    }
   }, [watchKey, setStatus])
 }

@@ -17,10 +17,13 @@
 		50B271D11FEDC1A000F3C39B /* public in Resources */ = {isa = PBXBuildFile; fileRef = 50B271D01FEDC1A000F3C39B /* public */; };
 		5B6E3E51E0CE93828124D15C /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = 17499077BE5610B6FDF35E4D /* InfoPlist.strings */; };
 		86CB6B5903ED0E65B815C812 /* AcaciaViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8096B2F57F970FD80A8E732D /* AcaciaViewController.swift */; };
+		BED09534CE884C6FB9E97A97 /* BackgroundPlacesPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = C534B723FB2243FC9FB91DAF /* BackgroundPlacesPlugin.swift */; };
+		CA5A66A5E58D44418F7AB482 /* PlaceMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 059B700083CB4D9CBDC6CBDD /* PlaceMonitor.swift */; };
 		9582B6832FE993A70072D4E8 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9582B6822FE993A50072D4E8 /* SceneDelegate.swift */; };
 		A13AFE27D0CDD919CFA918F8 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 76E6936504A0949E3F243C4D /* PrivacyInfo.xcprivacy */; };
 		BCD26673B8D01FE516687DB4 /* AppFlowTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50397E8D29F316B426BE75F2 /* AppFlowTests.swift */; };
 		CCAFBADF817B8A2A216F6F9B /* SnoozeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F704E3B3F5B1AB517078FBC /* SnoozeTests.swift */; };
+		098B57C0E2AE47D4A6378FBF /* PlaceMonitorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20539C438B68463ABA6B6543 /* PlaceMonitorTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -44,6 +47,7 @@
 		16BBAF2A519D95DDC54C06BA /* fr */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = fr; path = fr.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		1A8CFDCA6094F11BAA373283 /* ja */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = ja; path = ja.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		1F704E3B3F5B1AB517078FBC /* SnoozeTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SnoozeTests.swift; sourceTree = "<group>"; };
+		20539C438B68463ABA6B6543 /* PlaceMonitorTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PlaceMonitorTests.swift; sourceTree = "<group>"; };
 		2C6D142FBF0DE8FCF081D5C8 /* ko */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = ko; path = ko.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		2FAD9762203C412B000D30F8 /* config.xml */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = config.xml; sourceTree = "<group>"; };
 		342F5CF32575E67B9B30F518 /* AppTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = AppTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -59,6 +63,8 @@
 		596863BCE2BE96BC90D2B678 /* en */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		76E6936504A0949E3F243C4D /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; includeInIndex = 1; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		8096B2F57F970FD80A8E732D /* AcaciaViewController.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AcaciaViewController.swift; sourceTree = "<group>"; };
+		C534B723FB2243FC9FB91DAF /* BackgroundPlacesPlugin.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = BackgroundPlacesPlugin.swift; sourceTree = "<group>"; };
+		059B700083CB4D9CBDC6CBDD /* PlaceMonitor.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PlaceMonitor.swift; sourceTree = "<group>"; };
 		811D9BB826F20FC9D0FBDCF7 /* AppUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = AppUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		8A6DB0DB0900019A7459D141 /* zh-Hant */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = "zh-Hant"; path = "zh-Hant.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
 		957B26CFB05D8D01FD6E547F /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
@@ -127,6 +133,8 @@
 				2FAD9762203C412B000D30F8 /* config.xml */,
 				50B271D01FEDC1A000F3C39B /* public */,
 				8096B2F57F970FD80A8E732D /* AcaciaViewController.swift */,
+				C534B723FB2243FC9FB91DAF /* BackgroundPlacesPlugin.swift */,
+				059B700083CB4D9CBDC6CBDD /* PlaceMonitor.swift */,
 				76E6936504A0949E3F243C4D /* PrivacyInfo.xcprivacy */,
 				17499077BE5610B6FDF35E4D /* InfoPlist.strings */,
 			);
@@ -137,6 +145,7 @@
 			isa = PBXGroup;
 			children = (
 				1F704E3B3F5B1AB517078FBC /* SnoozeTests.swift */,
+				20539C438B68463ABA6B6543 /* PlaceMonitorTests.swift */,
 			);
 			name = AppTests;
 			path = AppTests;
@@ -302,6 +311,8 @@
 				504EC3081FED79650016851F /* AppDelegate.swift in Sources */,
 				9582B6832FE993A70072D4E8 /* SceneDelegate.swift in Sources */,
 				86CB6B5903ED0E65B815C812 /* AcaciaViewController.swift in Sources */,
+				BED09534CE884C6FB9E97A97 /* BackgroundPlacesPlugin.swift in Sources */,
+				CA5A66A5E58D44418F7AB482 /* PlaceMonitor.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -310,6 +321,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				CCAFBADF817B8A2A216F6F9B /* SnoozeTests.swift in Sources */,
+				098B57C0E2AE47D4A6378FBF /* PlaceMonitorTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

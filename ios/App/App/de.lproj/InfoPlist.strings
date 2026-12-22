@@ -1,1 +1,2 @@
 "NSLocationWhenInUseUsageDescription" = "Damit wird die Entfernung zu deinen gespeicherten Orten berechnet und du wirst beim Ankommen oder Verlassen eines festgelegten Ortes an deine Sachen erinnert. Dein Standort bleibt auf diesem Gerät.";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "Mit „Immer“ wirst du beim Ankommen oder Verlassen eines festgelegten Ortes an deine Sachen erinnert, auch wenn die App geschlossen ist. Dein Standort bleibt auf diesem Gerät.";

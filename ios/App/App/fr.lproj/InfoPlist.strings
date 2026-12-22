@@ -1,1 +1,2 @@
 "NSLocationWhenInUseUsageDescription" = "Sert à calculer la distance jusqu’à vos lieux enregistrés et à vous rappeler vos affaires quand vous arrivez à un lieu choisi ou le quittez. Votre position reste sur cet appareil.";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "Avec « Toujours », vos affaires vous sont rappelées quand vous arrivez à un lieu choisi ou le quittez, même si l’app est fermée. Votre position reste sur cet appareil.";

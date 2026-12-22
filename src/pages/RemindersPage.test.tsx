@@ -237,4 +237,62 @@ describe('進出提醒', () => {
       vi.unstubAllGlobals()
     }
   })
+
+  describe('App 關著也能偵測（iOS）', () => {
+    function withBackground(on: boolean, fresh = true) {
+      const geo = fakeLocation()
+      let state = on
+      const subs = new Set<() => void>()
+      const request = vi.fn()
+      const claim = vi.fn(async () => fresh)
+      setLocationAdapter({
+        ...geo.adapter,
+        background: { isOn: () => state, subscribe: (fn) => (subs.add(fn), () => subs.delete(fn)), request, claim },
+      })
+      useAppStore.setState({ reminders: [{ id: 'r1', place: '公司', ...HOME, radius: 300, trigger: 'leave', days: 'every', customDays: [], start: '', end: '', items: ['錢包'], enabled: true }] })
+      return { ...geo, request, claim, turnOn: () => act(() => ((state = true), subs.forEach((fn) => fn()))) }
+    }
+    const away = (step: number) => ({ lat: HOME.lat + step, lng: HOME.lng, accuracy: 10 })
+    const setHidden = (hidden: boolean) =>
+      act(() => {
+        Object.defineProperty(document, 'hidden', { value: hidden, configurable: true })
+        document.dispatchEvent(new Event('visibilitychange'))
+      })
+    afterEach(() => {
+      Reflect.deleteProperty(document, 'hidden')
+      vi.unstubAllGlobals()
+    })
+
+    it('還沒開啟時顯示按鈕，權限開好後按鈕消失', () => {
+      const bg = withBackground(false)
+      renderPage()
+      fireEvent.click(screen.getByRole('button', { name: 'App 關掉也提醒' }))
+      expect(bg.request).toHaveBeenCalledOnce()
+      bg.turnOn()
+      expect(screen.queryByRole('button', { name: 'App 關掉也提醒' })).toBeNull()
+    })
+
+    it('原生端已經通知過同一次離開時，只顯示卡片、不再發系統通知', async () => {
+      const made = vi.fn()
+      vi.stubGlobal('Notification', Object.assign(made, { permission: 'granted' }))
+      const bg = withBackground(true, false)
+      renderPage()
+      bg.move(away(0))
+      bg.move(away(0.005))
+      expect(await screen.findByRole('alert')).toHaveTextContent('離開公司')
+      expect(bg.claim).toHaveBeenCalledWith('r1', 'leave')
+      expect(made).not.toHaveBeenCalled()
+    })
+
+    it('不在畫面上時離開由系統提醒，回來後不會再補一次', () => {
+      const bg = withBackground(true)
+      renderPage()
+      bg.move(away(0))
+      setHidden(true)
+      bg.move(away(0.005))
+      setHidden(false)
+      bg.move(away(0.006))
+      expect(bg.claim).not.toHaveBeenCalled()
+    })
+  })
 })

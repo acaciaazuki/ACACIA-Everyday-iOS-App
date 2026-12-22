@@ -1,6 +1,7 @@
 import { Icon } from '../components/AcaciaIcons'
-import { useState } from 'react'
+import { useState, useSyncExternalStore } from 'react'
 import { useTranslation } from 'react-i18next'
+import { getLocationAdapter } from '../adapters/geofence'
 import { isNativeApp } from '../adapters/kv'
 import { notifyState, requestNotify, type NotifyState } from '../adapters/notify'
 import { Button } from '../components/Button'
@@ -17,6 +18,8 @@ import { useOpenFromUrl } from '../hooks/useOpenFromUrl'
 import { useAppStore } from '../store/useAppStore'
 import { useReminderRuntime } from '../store/useReminderRuntime'
 
+const noBackground = { isOn: () => false, subscribe: () => () => {} }
+
 export function RemindersPage() {
   const { t, i18n } = useTranslation()
   const reminders = useAppStore((s) => s.reminders)
@@ -27,7 +30,11 @@ export function RemindersPage() {
   const [editing, setEditing] = useState<Reminder | 'new' | null>(null)
   const [notify, setNotify] = useState<NotifyState>(notifyState)
   useOpenFromUrl(reminders, setEditing)
-  const openNote = t(isNativeApp() ? 'reminders.status.nativeNote' : 'reminders.status.webNote')
+  // App 關著也能偵測（只有 iOS App 有）
+  const background = getLocationAdapter().background
+  const { subscribe, isOn } = background ?? noBackground
+  const backgroundOn = useSyncExternalStore(subscribe, isOn)
+  const openNote = t(backgroundOn ? 'reminders.background.on' : isNativeApp() ? 'reminders.status.nativeNote' : 'reminders.status.webNote')
 
   return (
     <>
@@ -71,6 +78,13 @@ export function RemindersPage() {
         }
         actions={<PageAddButton icon="reminders" label={t('reminders.add')} hint={t('common.quickAddShortcut')} onClick={() => setEditing('new')} />}
       />
+
+      {background && !backgroundOn && reminders.some((r) => r.enabled && hasCoords(r)) && (
+        <section className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-(--radius-card) bg-paper p-5 shadow-card">
+          <p className="min-w-0 flex-1 basis-60 text-xs text-muted">{t('reminders.background.hint')}</p>
+          <Button onClick={() => background.request()}>{t('reminders.background.enable')}</Button>
+        </section>
+      )}
 
       {reminders.length === 0 ? (
         <div className="font-wenkai rounded-(--radius-card) bg-paper p-10 text-center text-muted shadow-card">{t('reminders.empty')}</div>

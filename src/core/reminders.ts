@@ -53,15 +53,16 @@ export function isDayActive(r: Pick<Reminder, 'days' | 'customDays'>, day: numbe
   }
 }
 
-const toMin = (hhmm: string) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3, 5))
+/** 「08:30」換成當天第幾分鐘 */
+export const toMinutes = (hhmm: string) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3, 5))
 
 /** 時段是否符合：兩個都沒填＝整天；只填一邊就只限制那一邊；起點晚於終點代表跨午夜 */
 export function isTimeActive(r: Pick<Reminder, 'start' | 'end'>, minutesOfDay: number): boolean {
   if (!r.start && !r.end) return true
-  if (r.start && !r.end) return minutesOfDay >= toMin(r.start)
-  if (!r.start && r.end) return minutesOfDay <= toMin(r.end)
-  const a = toMin(r.start)
-  const b = toMin(r.end)
+  if (r.start && !r.end) return minutesOfDay >= toMinutes(r.start)
+  if (!r.start && r.end) return minutesOfDay <= toMinutes(r.end)
+  const a = toMinutes(r.start)
+  const b = toMinutes(r.end)
   return a <= b ? minutesOfDay >= a && minutesOfDay <= b : minutesOfDay >= a || minutesOfDay <= b
 }
 

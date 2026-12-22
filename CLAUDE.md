@@ -28,3 +28,4 @@
 - 儲存、通知、定位或對外連線有變更時，檢查六語隱私權政策（`src/pages/privacy/`）、`PRIVACY_VERSION`（`src/core/consent.ts`）與 `PrivacyInfo.xcprivacy`。
 - 資料儲存一律透過 `src/adapters/kv/` 與 `src/adapters/consentStorage.ts`；原生功能一律透過 `src/adapters/` 的轉接層接上，畫面不直接呼叫 Capacitor。
 - 延後提醒的按鈕代碼與通知編號範圍，在 `src/native/notifications.ts` 與 `ios/App/App/AcaciaViewController.swift` 要一致。
+- 防遺漏提醒的規則格式、星期時段判斷與冷卻時間，在 `src/native/places.ts`、`src/core/reminders.ts` 與 `ios/App/App/PlaceMonitor.swift` 要一致。

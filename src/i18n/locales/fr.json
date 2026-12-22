@@ -959,7 +959,7 @@
       "error": "Impossible d’obtenir votre position pour le moment. Nouvelle tentative en cours",
       "enableNotify": "Activer les notifications",
       "webNote": "La version web doit garder cette page ouverte pour détecter quand vous arrivez à un lieu ou le quittez.",
-      "nativeNote": "L’arrivée à un lieu ou le départ n’est détecté que lorsque l’app est ouverte à l’écran.",
+      "nativeNote": "Pour l’instant, l’arrivée à un lieu ou le départ n’est détecté que lorsque l’app est ouverte à l’écran.",
       "short": {
         "idle": "Localisation inactive",
         "watching": "Localisation en cours",
@@ -979,6 +979,11 @@
         "denied": "Les notifications système sont bloquées par le navigateur : les rappels s’affichent uniquement sur la page",
         "unsupported": "Ce navigateur ne prend pas en charge les notifications système : les rappels s’affichent uniquement sur la page"
       }
+    },
+    "background": {
+      "enable": "Rappeler app fermée",
+      "hint": "Pour être averti même quand l’app est fermée, réglez la position sur « Toujours » et activez « Position exacte » et « Actualisation en arrière-plan ».",
+      "on": "Les arrivées et les départs sont détectés même quand l’app est fermée. Les rappels peuvent avoir quelques minutes de retard ; 20 lieux au maximum sont surveillés à la fois."
     },
     "card": {
       "arrive": "À l’arrivée",

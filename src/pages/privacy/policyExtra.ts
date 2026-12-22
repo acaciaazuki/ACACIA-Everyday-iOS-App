@@ -40,6 +40,7 @@ export const ko: PolicyDoc = {
           list: [
             '좌표가 설정된 활성 알림이 있거나 「즐겨찾는 장소」에서 거리순 정렬을 선택한 경우에만 브라우저(또는 iOS)에 위치 권한을 요청합니다.',
             '웹 버전은 ACACIA가 열려 있는 동안 브라우저 위치 정보로 알림 장소 도착·출발 여부를 기기 내에서만 계산하며, 실시간 위치나 이동 경로를 외부로 전송하거나 저장하지 않습니다.',
+            'iOS 앱: 앱이 열려 있을 때의 판단 방식은 같습니다. 위치 권한을 ‘항상’으로 설정한 경우에만 앱이 닫혀 있을 때도 감지합니다. 알림 장소 출입은 iOS가 기기 내에서 판단하며 ACACIA는 「도착」 또는 「출발」 결과만 받고 이동 경로는 받지 않습니다. 중복 알림을 막기 위해 각 알림이 마지막으로 울린 시각과 방향만 기기에 보관하며, 다음에 울릴 때 덮어쓰고 알림을 삭제하거나 끄면 함께 삭제합니다.',
             '알림 설정에서 「현재 위치 사용」을 누르면 해당 좌표가 알림 장소로 저장되어 본인 데이터(2.3 참조)의 일부로 기기 및 동기화된 Google Drive에 보관됩니다.',
             '「즐겨찾는 장소」 거리순 정렬 시 현재 위치를 1회 읽어 기기 내에서만 거리를 계산하며 저장하거나 전송하지 않습니다. 장소 자체의 좌표는 직접 입력하거나 장소 검색 결과(4절 참조)에서 가져옵니다.',
             '위치 정보는 광고, 마케팅, 프로파일링 또는 추적에 절대 사용되지 않으며 브라우저나 시스템 설정에서 언제든 권한을 철회할 수 있습니다.',
@@ -223,6 +224,7 @@ export const fr: PolicyDoc = {
           list: [
             'La permission de localisation n’est demandée que si un rappel actif possède des coordonnées ou si vous triez vos lieux favoris par distance.',
             'Pendant que l’application web est ouverte, la détection d’arrivée ou de départ s’effectue entièrement sur votre appareil sans jamais transmettre ni enregistrer d’historique de déplacements.',
+            'App iOS : lorsque l’app est ouverte, la détection fonctionne de la même façon. Elle ne se poursuit app fermée que si vous réglez la localisation sur « Toujours » : iOS détermine sur votre appareil si vous entrez dans le lieu d’un rappel ou en sortez, et ACACIA ne reçoit que le résultat (« arrivée » ou « départ »), jamais vos déplacements. Pour éviter les doublons, l’heure et le sens du dernier déclenchement de chaque rappel sont conservés sur votre appareil, remplacés au déclenchement suivant et supprimés lorsque vous supprimez ou désactivez le rappel.',
             'Lorsque vous appuyez sur « Utiliser la position actuelle » dans un rappel, ces coordonnées sont enregistrées dans vos données personnelles (voir 2.3).',
             'Lors du tri par distance des lieux favoris, votre position est lue une seule fois localement sans être conservée ni transmise. Les coordonnées d’un lieu proviennent de votre saisie ou de la recherche de lieux (section 4).',
             'La localisation n’est jamais utilisée à des fins publicitaires ou de profilage et peut être révoquée à tout moment dans les réglages du navigateur.',
@@ -406,6 +408,7 @@ export const de: PolicyDoc = {
           list: [
             'Die Standortberechtigung wird nur angefordert, wenn eine aktive Erinnerung Koordinaten besitzt oder Sie Lieblingsorte nach Entfernung sortieren.',
             'Solange die Web-App geöffnet ist, prüft das Gerät lokal Ankunft oder Verlassen eines Ortes; Live-Standorte oder Bewegungsprofile werden weder gespeichert noch gesendet.',
+            'iOS-App: Bei geöffneter App funktioniert die Prüfung genauso. Nur wenn Sie die Standortberechtigung auf „Immer“ setzen, wird auch bei geschlossener App geprüft: iOS stellt auf Ihrem Gerät fest, ob Sie den Ort einer Erinnerung betreten oder verlassen; ACACIA erhält nur das Ergebnis („Ankunft“ oder „Verlassen“), nie Ihre Bewegungen. Um doppelte Mitteilungen zu vermeiden, werden Zeitpunkt und Richtung der letzten Auslösung jeder Erinnerung auf Ihrem Gerät gespeichert, bei der nächsten Auslösung überschrieben und beim Löschen oder Deaktivieren der Erinnerung gelöscht.',
             'Tippen Sie in einer Erinnerung auf „Aktuellen Standort verwenden“, werden diese Koordinaten als Teil Ihrer Inhalte gespeichert (siehe 2.3).',
             'Bei der Entfernungssortierung wird Ihr Standort einmalig lokal berechnet und nicht gespeichert. Ortskoordinaten stammen aus Ihrer Eingabe oder der Ortssuche (Abschnitt 4).',
             'Standortdaten werden niemals für Werbung oder Tracking genutzt und können jederzeit in den Browser- oder Systemeinstellungen entzogen werden.',

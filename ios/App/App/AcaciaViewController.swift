@@ -2,14 +2,16 @@ import Capacitor
 import UIKit
 import UserNotifications
 
-/// App 的主畫面：載入網頁內容，並補上只能在原生端做的兩件事
+/// App 的主畫面：載入網頁內容，並補上只能在原生端做的事
 /// 1. WebView 底色跟著系統深淺色，載入前不閃白
 /// 2. 通知的「10 分鐘後再提醒」直接在背景處理，不用打開 App
+/// 3. 接上「App 關著也能在到達、離開地點時提醒」（PlaceMonitor）
 class AcaciaViewController: CAPBridgeViewController {
     private var snoozeHandler: SnoozeNotificationHandler?
 
     override func capacitorDidLoad() {
         super.capacitorDidLoad()
+        bridge?.registerPluginInstance(BackgroundPlacesPlugin())
         let background = UIColor(named: "LaunchBackground")
         view.backgroundColor = background
         webView?.backgroundColor = background

@@ -27,6 +27,9 @@ export function notificationId(key: string): number {
   return ((h >>> 0) % (EVENT_ID_LIMIT - 1)) + 1
 }
 
+/** 防遺漏提醒的通知編號；App 開著（這裡）或關著（PlaceMonitor.swift）發的都用同一個 */
+export const alertNotificationId = (tag: string) => EVENT_ID_LIMIT + notificationId(tag) - 1
+
 const toState = (display: string): NotifyState => (display === 'granted' || display === 'denied' ? display : 'default')
 
 let state: NotifyState = 'default'
@@ -53,7 +56,7 @@ export const nativeNotify: NotifyAdapter = {
     return state
   },
   show(title, body, tag) {
-    void LocalNotifications.schedule({ notifications: [{ id: EVENT_ID_LIMIT + notificationId(tag) - 1, title, body }] }).catch((e) => console.error('發送通知失敗', e))
+    void LocalNotifications.schedule({ notifications: [{ id: alertNotificationId(tag), title, body, extra: { tag } }] }).catch((e) => console.error('發送通知失敗', e))
   },
 }
 
@@ -114,6 +117,12 @@ async function openEvent(id: unknown) {
   await router.navigate(`/calendar?open=${encodeURIComponent(id)}`)
 }
 
+/** 點防遺漏提醒的通知：打開提醒頁 */
+async function openReminders() {
+  const { router } = await import('../app/router')
+  await router.navigate('/reminders')
+}
+
 export function startEventNotifications() {
   void registerActions()
   syncSoon()
@@ -126,6 +135,9 @@ export function startEventNotifications() {
   // 切回 App：權限可能在系統設定改過，重複行程也要往後補
   void App.addListener('resume', () => void refreshNotifyState().then(syncEventNotifications))
   void LocalNotifications.addListener('localNotificationActionPerformed', (e) => {
-    if (e.actionId === 'tap') void openEvent(e.notification.extra?.eventId)
+    if (e.actionId !== 'tap') return
+    const extra = e.notification.extra
+    if (String(extra?.tag ?? '').startsWith('reminder:')) void openReminders()
+    else void openEvent(extra?.eventId)
   })
 }

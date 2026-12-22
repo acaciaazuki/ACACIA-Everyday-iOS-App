@@ -959,7 +959,7 @@
       "error": "Can’t get your location right now. Still trying",
       "enableNotify": "Turn on notifications",
       "webNote": "The web version needs this page to stay open to detect when you arrive at or leave a place.",
-      "nativeNote": "Arriving at or leaving a place is only detected while the app is open on screen.",
+      "nativeNote": "For now, arriving at or leaving a place is only detected while the app is open on screen.",
       "short": {
         "idle": "Not watching location",
         "watching": "Watching location",
@@ -979,6 +979,11 @@
         "denied": "System notifications are blocked by the browser, so reminders only show on the page",
         "unsupported": "This browser doesn’t support system notifications, so reminders only show on the page"
       }
+    },
+    "background": {
+      "enable": "Remind me when closed",
+      "hint": "To get reminders while the app is closed, set Location to “Always” and turn on Precise Location and Background App Refresh.",
+      "on": "Arrivals and departures are detected even while the app is closed. Reminders can be a few minutes late, and up to 20 places are watched at once."
     },
     "card": {
       "arrive": "On arrival",

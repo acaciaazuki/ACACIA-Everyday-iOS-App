@@ -43,7 +43,10 @@ jobs:
       - run: scripts/ios-test.sh ios-output
       - name: 取出截圖
         if: always()
-        run: xcrun xcresulttool export attachments --path ios-output/ui.xcresult --output-path ios-output/screenshots || true
+        run: |
+          for name in ui places; do
+            xcrun xcresulttool export attachments --path "ios-output/$name.xcresult" --output-path "ios-output/screenshots/$name" || true
+          done
       - uses: actions/upload-artifact@v4
         if: always()
         with:

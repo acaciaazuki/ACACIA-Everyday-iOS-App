@@ -1,3 +1,4 @@
+import CoreLocation
 import XCTest
 
 /// 在模擬器上走一次真正的使用流程。執行前由 scripts/ios-test.sh 放入一筆幾分鐘後開始、有設提醒的行程「看牙醫」。
@@ -67,5 +68,43 @@ final class AppFlowTests: XCTestCase {
         snooze.tap()
         sleep(3)
         XCTAssertNotEqual(app.state, .runningForeground, "延後不應該打開 App")
+    }
+
+    private func move(to latitude: Double) {
+        XCUIDevice.shared.location = XCUILocation(location: CLLocation(latitude: latitude, longitude: 121.5654))
+    }
+
+    private func allow(_ labels: [String]) {
+        tap(springboard.alerts.buttons.matching(NSPredicate(format: "label IN %@", labels)).firstMatch)
+    }
+
+    /// 接在上一個測試之後執行：已經同意條款、開啟通知，資料裡有一則關著的「離開公司」提醒
+    func testLeavingPlaceWhenClosed() {
+        move(to: 25.033)
+        app.launch()
+        tap(app.webViews.links["生活"], timeout: 60)
+        tap(element("防遺漏提醒"))
+        tap(app.webViews.switches["啟用提醒：公司"])
+        allow(["Allow While Using App", "使用 App 期間允許"])
+        let enable = app.webViews.buttons["App 關掉也提醒"]
+        XCTAssertTrue(enable.waitForExistence(timeout: 15))
+        shot("1-還沒開啟背景提醒")
+        enable.tap()
+        allow(["Change to Always Allow", "更改為永遠允許"])
+        XCTAssertTrue(enable.waitForNonExistence(timeout: 15), "允許「永遠」之後應該顯示已開啟")
+        shot("2-背景提醒已開啟")
+        sleep(15) // 讓系統先確認人在公司裡
+
+        app.terminate()
+        let banner = springboard.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "離開公司")).firstMatch
+        for step in 1...24 where !banner.exists {
+            move(to: 25.033 + 0.01 * Double(step))
+            _ = banner.waitForExistence(timeout: 10)
+        }
+        XCTAssertTrue(banner.exists, "App 關掉後離開地點沒有收到提醒")
+        shot("3-關掉App離開地點也收到提醒")
+        banner.tap()
+        XCTAssertTrue(element("請確認帶齊").waitForExistence(timeout: 60), "點通知應該打開 App 並顯示可以勾選的提醒")
+        shot("4-點通知打開提醒")
     }
 }

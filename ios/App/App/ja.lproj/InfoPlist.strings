@@ -1,1 +1,2 @@
 "NSLocationWhenInUseUsageDescription" = "お気に入りの場所までの距離の計算と、設定した場所に着いたとき・離れるときの忘れ物リマインダーに使います。位置情報はこの端末内だけで処理され、送信されません。";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "「常に許可」にすると、アプリを閉じていても、設定した場所に着いたとき・離れるときに忘れ物をお知らせできます。位置情報はこの端末内だけで処理され、送信されません。";

@@ -5,6 +5,7 @@ import { whenConsented } from '../store/useConsentStore'
 import { startHaptics } from './haptics'
 import { nativeLocation } from './location'
 import { nativeNotify, refreshNotifyState, startEventNotifications } from './notifications'
+import { startBackgroundPlaces } from './places'
 import { shareFile } from './share'
 import { startStatusBar } from './statusBar'
 
@@ -20,10 +21,11 @@ export async function startNative() {
   setLocationAdapter(nativeLocation)
   setFileSaver((text, name) => void shareFile(text, name))
   startStatusBar()
-  // 同意使用條款之前不排任何通知
+  // 同意使用條款之前不排任何通知，也不監測地點
   whenConsented(() => {
     startHaptics()
     startEventNotifications()
+    startBackgroundPlaces()
   })
   await Promise.race([refreshNotifyState(), new Promise((r) => setTimeout(r, READY_TIMEOUT_MS))])
 }

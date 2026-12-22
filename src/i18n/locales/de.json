@@ -959,7 +959,7 @@
       "error": "Standort gerade nicht verfügbar. Es wird weiter versucht",
       "enableNotify": "Mitteilungen aktivieren",
       "webNote": "In der Web-Version muss diese Seite geöffnet bleiben, damit erkannt wird, wenn du an einem Ort ankommst oder ihn verlässt.",
-      "nativeNote": "Ankunft an einem Ort oder Verlassen wird nur erkannt, solange die App auf dem Bildschirm geöffnet ist.",
+      "nativeNote": "Im Moment wird die Ankunft an einem Ort oder das Verlassen nur erkannt, solange die App auf dem Bildschirm geöffnet ist.",
       "short": {
         "idle": "Standort nicht aktiv",
         "watching": "Standort wird überwacht",
@@ -979,6 +979,11 @@
         "denied": "Systemmitteilungen werden vom Browser blockiert, Erinnerungen erscheinen nur auf der Seite",
         "unsupported": "Dieser Browser unterstützt keine Systemmitteilungen, Erinnerungen erscheinen nur auf der Seite"
       }
+    },
+    "background": {
+      "enable": "Auch geschlossen erinnern",
+      "hint": "Damit du auch bei geschlossener App erinnert wirst, stelle den Standort auf „Immer“ und aktiviere „Genauer Standort“ und „Hintergrundaktualisierung“.",
+      "on": "Ankunft und Verlassen werden auch bei geschlossener App erkannt. Erinnerungen können einige Minuten später kommen; es werden höchstens 20 Orte gleichzeitig überwacht."
     },
     "card": {
       "arrive": "Beim Ankommen",

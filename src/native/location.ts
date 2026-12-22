@@ -1,6 +1,7 @@
 import { Geolocation, type Position } from '@capacitor/geolocation'
 import type { LocationAdapter, LocationError } from '../adapters/geofence'
 import type { Fix } from '../core/reminders'
+import { nativeBackground } from './places'
 
 const toFix = (p: Position): Fix => ({ lat: p.coords.latitude, lng: p.coords.longitude, accuracy: p.coords.accuracy })
 
@@ -12,10 +13,11 @@ export function toLocationError(e: unknown): LocationError {
 
 /**
  * iOS 定位（CoreLocation）。不用 WebView 的 navigator.geolocation：那會多跳一次「localhost 想使用你的位置」。
- * 只要求「使用 App 期間」的權限，App 在背景時不會定位。
+ * 這裡只要求「使用 App 期間」的權限；App 關著時的進出偵測在 places.ts，由使用者自己按按鈕開啟。
  */
 export const nativeLocation: LocationAdapter = {
   supported: true,
+  background: nativeBackground,
   watch(onFix, onError) {
     let stopped = false
     let id: string | undefined
