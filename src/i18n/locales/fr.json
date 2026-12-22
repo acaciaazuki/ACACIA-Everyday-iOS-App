@@ -754,6 +754,9 @@
       "hint": "Vous recevez une notification tant que l’app est ouverte (même dans un onglet en arrière-plan). Rien n’est envoyé si l’app est complètement fermée.",
       "hintAsk": "Votre navigateur va demander l’autorisation d’afficher des notifications. Sinon, le rappel s’affiche seulement dans l’app.",
       "hintNoNotify": "Les notifications sont désactivées : le rappel s’affichera seulement dans l’app. Vous pouvez autoriser les notifications d’ACACIA dans les réglages du navigateur ou du système.",
+      "hintNative": "Vous recevrez une notification à l’heure prévue, même si l’app est fermée.",
+      "hintNativeOff": "Autorisez les notifications pour recevoir les rappels quand l’app est fermée : Réglages → Notifications → ACACIA.",
+      "snooze": "Me le rappeler dans 10 minutes",
       "now": "Commence maintenant",
       "tomorrow": "Demain",
       "inMinutes": "Commence dans {{count}} min",
@@ -956,6 +959,7 @@
       "error": "Impossible d’obtenir votre position pour le moment. Nouvelle tentative en cours",
       "enableNotify": "Activer les notifications",
       "webNote": "La version web doit garder cette page ouverte pour détecter quand vous arrivez à un lieu ou le quittez.",
+      "nativeNote": "L’arrivée à un lieu ou le départ n’est détecté que lorsque l’app est ouverte à l’écran.",
       "short": {
         "idle": "Localisation inactive",
         "watching": "Localisation en cours",

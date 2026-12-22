@@ -37,8 +37,11 @@ startThemeSync()
 // 「安裝到電腦桌面」：先接住瀏覽器只送一次的安裝事件（設定頁的安裝入口會用到）
 captureInstallPrompt()
 
+// iOS App：畫面出現前先接上原生功能（通知、定位、分享、狀態列）；網頁版不會下載這些程式
+const nativeReady = isNativeApp() ? import('./native/start').then((m) => m.startNative()).catch((e) => console.error('原生功能啟動失敗', e)) : undefined
+
 // 等目前語言的翻譯下載完成再畫畫面（繁體中文已打包，不用等）；下載失敗時照樣顯示，缺的文字會用繁體中文
-void i18nReady.finally(() => createRoot(document.getElementById('root')!).render(
+void Promise.allSettled([i18nReady, nativeReady]).then(() => createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <AppErrorBoundary>
       <RouterProvider router={router} />

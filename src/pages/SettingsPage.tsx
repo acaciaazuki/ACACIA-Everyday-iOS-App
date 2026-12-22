@@ -119,7 +119,7 @@ export function SettingsPage() {
     <>
       <PageHead title={t('settings.title')} />
       <div className="grid max-w-[960px] grid-cols-[minmax(0,1fr)] gap-4">
-        <nav aria-label={t('settings.groups.label')} data-settings-toc className="sticky top-0 z-[5] -mx-1 flex gap-2 overflow-x-auto bg-oat/95 px-1 py-2 backdrop-blur-sm">
+        <nav aria-label={t('settings.groups.label')} data-settings-toc className="sticky top-[env(safe-area-inset-top)] z-[5] -mx-1 flex gap-2 overflow-x-auto bg-oat/95 px-1 py-2 backdrop-blur-sm">
           {SETTINGS_GROUPS.map((g) => (
             <button
               key={g}

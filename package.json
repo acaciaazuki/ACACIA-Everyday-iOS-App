@@ -1,5 +1,5 @@
 {
-  "name": "acacia-everyday",
+  "name": "acacia-everyday-ios",
   "private": true,
   "version": "0.0.0",
   "description": "ACACIA Everyday：生活節奏、行程、記帳與庫存管理",
@@ -7,7 +7,7 @@
   "author": "acaciaazuki",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/acaciaazuki/AcaciaEveryDay.git"
+    "url": "git+https://github.com/acaciaazuki/ACACIA-Everyday-iOS-App.git"
   },
   "type": "module",
   "scripts": {
@@ -20,14 +20,23 @@
     "icons": "node --experimental-strip-types --no-warnings scripts/generate-icons.mts",
     "og-image": "node --experimental-strip-types --no-warnings scripts/generate-og-image.mts",
     "holidays": "node scripts/generate-holidays.mjs",
-    "ios:sync": "npm run build && cap sync ios",
+    "ios:sync": "npm run build && node scripts/prune-ios-assets.mjs && cap sync ios",
+    "ios:icons": "node --experimental-strip-types --no-warnings scripts/generate-ios-assets.mts",
+    "ios:test": "scripts/ios-test.sh",
+    "web:sync": "scripts/sync-web.sh",
     "ios:open": "cap open ios"
   },
   "dependencies": {
+    "@capacitor/app": "^8.1.3",
     "@capacitor/core": "^8.6.2",
     "@capacitor/filesystem": "^8.1.5",
+    "@capacitor/geolocation": "^8.2.7",
+    "@capacitor/haptics": "^8.0.3",
     "@capacitor/ios": "^8.6.2",
+    "@capacitor/local-notifications": "^8.3.2",
     "@capacitor/preferences": "^8.0.1",
+    "@capacitor/share": "^8.0.4",
+    "@capacitor/status-bar": "^8.0.5",
     "@fontsource/lxgw-wenkai-tc": "^5.3.2",
     "@fontsource/noto-sans-tc": "^5.3.2",
     "@radix-ui/react-dialog": "^1.3.1",

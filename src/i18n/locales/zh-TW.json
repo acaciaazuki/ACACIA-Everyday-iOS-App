@@ -754,6 +754,9 @@
       "hint": "App 開著時（包括放在背景的分頁）會跳出通知；完全關掉 App 時不會提醒。",
       "hintAsk": "瀏覽器會詢問是否允許通知；不允許的話，只會在 App 畫面上提示。",
       "hintNoNotify": "通知沒有開啟，到時間只會在 App 畫面上提示。可以到瀏覽器或系統設定允許 ACACIA 的通知。",
+      "hintNative": "到時間會跳出通知，App 關掉也會提醒。",
+      "hintNativeOff": "要允許通知，App 關掉時才收得到提醒。可以到「設定 → 通知 → ACACIA」開啟。",
+      "snooze": "10 分鐘後再提醒",
       "now": "現在開始",
       "tomorrow": "明天",
       "inMinutes": "{{count}} 分鐘後開始",
@@ -956,6 +959,7 @@
       "error": "暫時無法取得位置，會繼續嘗試",
       "enableNotify": "開啟通知",
       "webNote": "網頁版需要保持這個頁面開著，才能偵測你到達或離開某個地點。",
+      "nativeNote": "App 開在畫面上時，才能偵測你到達或離開某個地點。",
       "short": {
         "idle": "還沒開始定位",
         "watching": "定位監測中",

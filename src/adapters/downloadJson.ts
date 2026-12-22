@@ -5,8 +5,16 @@ export function downloadJson(data: unknown, fileName: string) {
   downloadText(JSON.stringify(data, null, 2), fileName, 'application/json')
 }
 
+type FileSaver = (text: string, fileName: string) => void
+let nativeSaver: FileSaver | null = null
+/** iOS App 的 WebView 不能下載檔案：啟動時由 src/native/share.ts 換成系統分享面板（存到「檔案」、AirDrop…） */
+export const setFileSaver = (saver: FileSaver | null) => {
+  nativeSaver = saver
+}
+
 /** 把文字存成檔案下載（例如 .ics 行事曆） */
 export function downloadText(text: string, fileName: string, type: string) {
+  if (nativeSaver) return nativeSaver(text, fileName)
   const blob = new Blob([text], { type })
   const a = document.createElement('a')
   a.href = URL.createObjectURL(blob)

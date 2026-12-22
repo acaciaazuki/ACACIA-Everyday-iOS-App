@@ -1,6 +1,7 @@
 import { Icon } from '../components/AcaciaIcons'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { isNativeApp } from '../adapters/kv'
 import { notifyState, requestNotify, type NotifyState } from '../adapters/notify'
 import { Button } from '../components/Button'
 import { IconButton, PageAddButton } from '../components/IconButton'
@@ -26,6 +27,7 @@ export function RemindersPage() {
   const [editing, setEditing] = useState<Reminder | 'new' | null>(null)
   const [notify, setNotify] = useState<NotifyState>(notifyState)
   useOpenFromUrl(reminders, setEditing)
+  const openNote = t(isNativeApp() ? 'reminders.status.nativeNote' : 'reminders.status.webNote')
 
   return (
     <>
@@ -51,9 +53,9 @@ export function RemindersPage() {
             <span className="flex items-center gap-1">
               <IconButton
                 small
-                label={t('reminders.status.webNote')}
+                label={openNote}
                 tip={t(`reminders.status.${status}`)}
-                hint={[t(`reminders.status.notify.${notify}`), t('reminders.status.webNote')]}
+                hint={[t(`reminders.status.notify.${notify}`), openNote]}
                 tipWide
                 className="border-transparent! bg-transparent! text-muted"
               >

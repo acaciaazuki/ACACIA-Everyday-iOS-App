@@ -159,7 +159,9 @@ function AppShell() {
   return (
     <div className={`min-h-dvh ${inventory ? 'bg-oat' : ''}`} data-page={inventory ? 'inventory' : undefined}>
       <PageLoadingBar />
-      <aside className={`fixed inset-y-0 left-0 z-10 hidden w-60 flex-col border-r border-line px-4 py-6 min-[681px]:flex ${inventory ? 'bg-(--inv-sidebar)' : 'bg-paper'}`}>
+      {/* iOS App 全螢幕顯示：捲動時內容不會跟狀態列、動態島疊在一起；瀏覽器的安全區域是 0，不佔位置 */}
+      <div aria-hidden data-status-bar className="pointer-events-none fixed inset-x-0 top-0 z-20 h-[env(safe-area-inset-top)] bg-oat min-[681px]:left-60" />
+      <aside className={`fixed inset-y-0 left-0 z-10 hidden w-60 flex-col border-r border-line px-4 pt-[calc(1.5rem+env(safe-area-inset-top))] pb-[calc(1.5rem+env(safe-area-inset-bottom))] min-[681px]:flex ${inventory ? 'bg-(--inv-sidebar)' : 'bg-paper'}`}>
         <BrandLogo name={t('app.name')} className="px-2.5 pb-6" />
         <Button size="page" onClick={sidebarAdd} data-sidebar-add={pageAddKey ?? 'event'} className="mb-3 w-full">
           {t(pageAddKey ?? 'today.addEvent')}
@@ -238,7 +240,7 @@ function AppShell() {
 
       {/* 行事曆在所有寬度撐滿視窗高度：main 變成直向 flex、至少一個視窗高（手機的底部內距預留導覽列約 57px 與安全區域，月曆底部距導覽列約 15px；平板與桌面底部留白縮成 24px）；內容放不下時整頁照常捲動 */}
       <main
-        className={`mx-auto ${wide ? 'flex min-h-dvh max-w-[2000px] flex-col pb-[calc(72px+env(safe-area-inset-bottom))] min-[681px]:pb-6' : `${dashboard ? 'max-w-[2000px]' : 'max-w-[1400px]'} pb-[calc(88px+env(safe-area-inset-bottom))] min-[681px]:pb-16`} px-3.5 pt-4 min-[681px]:ml-60 min-[681px]:px-6 min-[1001px]:px-9`}
+        className={`mx-auto ${wide ? 'flex min-h-dvh max-w-[2000px] flex-col pb-[calc(72px+env(safe-area-inset-bottom))] min-[681px]:pb-6' : `${dashboard ? 'max-w-[2000px]' : 'max-w-[1400px]'} pb-[calc(88px+env(safe-area-inset-bottom))] min-[681px]:pb-16`} px-3.5 pt-[calc(1rem+env(safe-area-inset-top))] min-[681px]:ml-60 min-[681px]:px-6 min-[1001px]:px-9`}
       >
         {/* 手機版搜尋鈕排在各頁頁首（PageHead／TodayHero）的右側按鈕列裡，不再浮動在右上角 */}
         <SearchOpenContext.Provider value={openSearch}>
@@ -379,7 +381,7 @@ function PageLoadingBar() {
   const loading = useNavigation().state === 'loading'
   if (!loading) return null
   return (
-    <div role="progressbar" aria-label={t('app.loading')} data-page-loading className="pointer-events-none fixed inset-x-0 top-0 z-[70] h-[3px] overflow-hidden opacity-0 animate-[page-loading-in_0s_150ms_forwards]">
+    <div role="progressbar" aria-label={t('app.loading')} data-page-loading className="pointer-events-none fixed inset-x-0 top-[env(safe-area-inset-top)] z-[70] h-[3px] overflow-hidden opacity-0 animate-[page-loading-in_0s_150ms_forwards]">
       <div className="h-full w-1/3 rounded-full bg-sage animate-[page-loading_1.1s_ease-in-out_infinite]" />
     </div>
   )

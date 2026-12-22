@@ -32,3 +32,6 @@ dist-ssr
 .claude/launch.json
 .claude/settings.json
 promo-video/
+
+# iOS 測試輸出
+ios-output

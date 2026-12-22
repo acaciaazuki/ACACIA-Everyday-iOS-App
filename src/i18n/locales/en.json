@@ -754,6 +754,9 @@
       "hint": "You’ll get a notification while the app is open (including in a background tab). Reminders don’t fire when the app is fully closed.",
       "hintAsk": "Your browser will ask to allow notifications. If you don’t, reminders only appear inside the app.",
       "hintNoNotify": "Notifications are off, so reminders only appear inside the app. You can allow ACACIA’s notifications in your browser or system settings.",
+      "hintNative": "You’ll get a notification at that time, even when the app is closed.",
+      "hintNativeOff": "Allow notifications to get reminders while the app is closed. You can turn them on in Settings → Notifications → ACACIA.",
+      "snooze": "Remind me in 10 minutes",
       "now": "Starting now",
       "tomorrow": "Tomorrow",
       "inMinutes": "Starts in {{count}} min",
@@ -956,6 +959,7 @@
       "error": "Can’t get your location right now. Still trying",
       "enableNotify": "Turn on notifications",
       "webNote": "The web version needs this page to stay open to detect when you arrive at or leave a place.",
+      "nativeNote": "Arriving at or leaving a place is only detected while the app is open on screen.",
       "short": {
         "idle": "Not watching location",
         "watching": "Watching location",

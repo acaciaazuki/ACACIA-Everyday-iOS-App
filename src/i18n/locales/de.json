@@ -754,6 +754,9 @@
       "hint": "Solange die App geöffnet ist (auch in einem Hintergrund-Tab), erhältst du eine Benachrichtigung. Ist die App ganz geschlossen, gibt es keine Erinnerung.",
       "hintAsk": "Dein Browser fragt, ob Benachrichtigungen erlaubt sind. Wenn nicht, erscheint die Erinnerung nur in der App.",
       "hintNoNotify": "Benachrichtigungen sind aus, daher erscheint die Erinnerung nur in der App. Du kannst ACACIA-Benachrichtigungen in den Browser- oder Systemeinstellungen erlauben.",
+      "hintNative": "Du erhältst zur eingestellten Zeit eine Mitteilung, auch wenn die App geschlossen ist.",
+      "hintNativeOff": "Erlaube Mitteilungen, um Erinnerungen auch bei geschlossener App zu erhalten: Einstellungen → Mitteilungen → ACACIA.",
+      "snooze": "In 10 Minuten erinnern",
       "now": "Beginnt jetzt",
       "tomorrow": "Morgen",
       "inMinutes": "Beginnt in {{count}} Min.",
@@ -956,6 +959,7 @@
       "error": "Standort gerade nicht verfügbar. Es wird weiter versucht",
       "enableNotify": "Mitteilungen aktivieren",
       "webNote": "In der Web-Version muss diese Seite geöffnet bleiben, damit erkannt wird, wenn du an einem Ort ankommst oder ihn verlässt.",
+      "nativeNote": "Ankunft an einem Ort oder Verlassen wird nur erkannt, solange die App auf dem Bildschirm geöffnet ist.",
       "short": {
         "idle": "Standort nicht aktiv",
         "watching": "Standort wird überwacht",

@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { showNotification } from '../adapters/notify'
+import { eventsScheduledBySystem, showNotification } from '../adapters/notify'
 import { dueEventReminders, type DueReminder } from '../core/eventReminders'
 import { formatTime } from '../core/time'
 import i18n from '../i18n'
@@ -37,7 +37,7 @@ export function reminderText(r: DueReminder): string {
 
 /**
  * App 開著（含背景分頁）時每 30 秒檢查一次行程提醒，到時間就跳系統通知（有允許時）與頁面內提示。
- * 網頁的限制：App 完全關掉時不會提醒。
+ * 網頁的限制：App 完全關掉時不會提醒；iOS App 改由系統預先排程（src/native/notifications.ts），關掉也會提醒。
  */
 export function useEventReminderMonitor() {
   const hasAny = useAppStore((s) => s.events.some((e) => e.remindMinutes !== undefined && e.deletedAt === undefined))
@@ -50,7 +50,8 @@ export function useEventReminderMonitor() {
       saveLastCheck(now)
       for (const r of dueEventReminders(useAppStore.getState().events, new Date(from), new Date(now))) {
         const text = reminderText(r)
-        showNotification(i18n.t('event.remind.notifyTitle'), text, `event:${r.key}`)
+        // iOS App 已經把通知預先排進系統，這裡只顯示頁面內提示，不重複發通知
+        if (!eventsScheduledBySystem()) showNotification(i18n.t('event.remind.notifyTitle'), text, `event:${r.key}`)
         showToast({ message: `⏰ ${text}`, duration: 15_000 })
       }
     }

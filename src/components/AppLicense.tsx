@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 /** 本 App 的授權（SPDX），要跟 package.json 的 license 一致 */
 export const APP_LICENSE = 'AGPL-3.0-or-later'
 /** 原始碼網址：AGPL 第 13 條要讓透過網路使用的人拿得到原始碼 */
-export const SOURCE_URL = 'https://github.com/acaciaazuki/AcaciaEveryDay'
+export const SOURCE_URL = 'https://github.com/acaciaazuki/ACACIA-Everyday-iOS-App'
 
 // 授權全文（repo 根目錄的 LICENSE）等第一次按「檢視授權全文」才載入
 let textPromise: Promise<string> | undefined

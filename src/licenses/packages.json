@@ -200,6 +200,16 @@
   "textId": "d9d8e8cbcb"
  },
  {
+  "name": "@capacitor/app",
+  "version": "8.1.3",
+  "license": "MIT",
+  "category": "permissive",
+  "scope": "runtime",
+  "copyright": "Copyright 2020-present Ionic",
+  "repository": "https://github.com/ionic-team/capacitor-plugins",
+  "textId": "823eb4573a"
+ },
+ {
   "name": "@capacitor/cli",
   "version": "8.6.2",
   "license": "MIT",
@@ -230,6 +240,26 @@
   "textId": "b095754311"
  },
  {
+  "name": "@capacitor/geolocation",
+  "version": "8.2.7",
+  "license": "MIT",
+  "category": "permissive",
+  "scope": "runtime",
+  "copyright": "Copyright (c) 2025 Ionic",
+  "repository": "https://github.com/ionic-team/capacitor-geolocation",
+  "textId": "b095754311"
+ },
+ {
+  "name": "@capacitor/haptics",
+  "version": "8.0.3",
+  "license": "MIT",
+  "category": "permissive",
+  "scope": "runtime",
+  "copyright": "Copyright 2020-present Ionic",
+  "repository": "https://github.com/ionic-team/capacitor-haptics",
+  "textId": "823eb4573a"
+ },
+ {
   "name": "@capacitor/ios",
   "version": "8.6.2",
   "license": "MIT",
@@ -240,8 +270,38 @@
   "textId": "aae5baa9aa"
  },
  {
+  "name": "@capacitor/local-notifications",
+  "version": "8.3.2",
+  "license": "MIT",
+  "category": "permissive",
+  "scope": "runtime",
+  "copyright": "Copyright 2020-present Ionic",
+  "repository": "https://github.com/ionic-team/capacitor-local-notifications",
+  "textId": "823eb4573a"
+ },
+ {
   "name": "@capacitor/preferences",
   "version": "8.0.1",
+  "license": "MIT",
+  "category": "permissive",
+  "scope": "runtime",
+  "copyright": "Copyright 2020-present Ionic",
+  "repository": "https://github.com/ionic-team/capacitor-plugins",
+  "textId": "823eb4573a"
+ },
+ {
+  "name": "@capacitor/share",
+  "version": "8.0.4",
+  "license": "MIT",
+  "category": "permissive",
+  "scope": "runtime",
+  "copyright": "Copyright 2020-present Ionic",
+  "repository": "https://github.com/ionic-team/capacitor-plugins",
+  "textId": "823eb4573a"
+ },
+ {
+  "name": "@capacitor/status-bar",
+  "version": "8.0.5",
   "license": "MIT",
   "category": "permissive",
   "scope": "runtime",

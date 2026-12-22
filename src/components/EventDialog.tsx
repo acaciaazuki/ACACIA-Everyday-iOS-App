@@ -5,7 +5,7 @@ import { toLocalISO } from '../core/date'
 import { EVENT_RECURRENCES, TASK_DURATION_MAX, type CalendarEvent } from '../core/schema'
 import { WEEKDAYS_MON_FRI, WEEKENDS_SAT_SUN, isMonFri, isWeekend, weekDaysToSave } from '../core/weekDays'
 import { REMIND_OPTIONS } from '../core/eventReminders'
-import { notifyState, requestNotify } from '../adapters/notify'
+import { eventsScheduledBySystem, notifyState, requestNotify } from '../adapters/notify'
 import { useAppStore } from '../store/useAppStore'
 import { showToast } from '../store/useToastStore'
 import { checkEnd, shiftEndDate } from '../core/span'
@@ -200,7 +200,9 @@ export function EventDialog({
               </select>
               {draft.remindMinutes !== undefined && (
                 <span data-remind-hint className="font-normal text-[length:calc(11px*var(--fs))]">
-                  {t(notify === 'granted' ? 'event.remind.hint' : notify === 'default' ? 'event.remind.hintAsk' : 'event.remind.hintNoNotify')}
+                  {t(eventsScheduledBySystem()
+                    ? notify === 'granted' ? 'event.remind.hintNative' : 'event.remind.hintNativeOff'
+                    : notify === 'granted' ? 'event.remind.hint' : notify === 'default' ? 'event.remind.hintAsk' : 'event.remind.hintNoNotify')}
                 </span>
               )}
             </div>

@@ -12,7 +12,7 @@ export function ReminderBanner() {
   if (alerts.length === 0) return null
 
   return (
-    <div className="pointer-events-none fixed inset-x-3 top-3 z-[60] grid justify-items-center gap-2 min-[681px]:inset-x-auto min-[681px]:right-6 min-[681px]:justify-items-end">
+    <div className="pointer-events-none fixed inset-x-3 top-[calc(0.75rem+env(safe-area-inset-top))] z-[60] grid justify-items-center gap-2 min-[681px]:inset-x-auto min-[681px]:right-6 min-[681px]:justify-items-end">
       {alerts.map((a) => {
         const all = a.items.length > 0 && a.checked.length === a.items.length
         return (
