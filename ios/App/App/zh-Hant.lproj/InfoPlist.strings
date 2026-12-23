@@ -1,0 +1,2 @@
+"NSLocationWhenInUseUsageDescription" = "用來計算你與收藏地點的距離，並在你到達或離開設定的地點時提醒你帶齊物品。位置只在這台裝置上計算，不會上傳。";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "選擇「永遠」後，就算 App 關著，也能在你到達或離開設定的地點時提醒你帶齊物品。位置只在這台裝置上判斷，不會上傳。";

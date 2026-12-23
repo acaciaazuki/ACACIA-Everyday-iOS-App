@@ -1,0 +1,518 @@
+import { Icon, IconBadge } from '../components/AcaciaIcons'
+import { useCallback, useEffect, useState } from 'react'
+import { Link } from 'react-router'
+import { useTranslation } from 'react-i18next'
+import { Button } from '../components/Button'
+import { TaskDialog } from '../components/TaskDialog'
+import { PageAddButton } from '../components/IconButton'
+import { useWeekDaysText } from '../hooks/useWeekDaysText'
+import { PageHead } from '../components/PageHead'
+import { StorageBadge } from '../components/StorageBadge'
+import { Toast } from '../components/Toast'
+import { externalLinkProps, safeExternalUrl } from '../core/safeUrl'
+import { lowStockReminders } from '../core/inventory'
+import { useInvCategories } from '../hooks/useInvCategories'
+import { toLocalISO } from '../core/date'
+import { useNow } from '../hooks/useNow'
+import type { Task } from '../core/schema'
+import { isOverdue, isPastTime, liveTasks, nextHalfHour, overdueTasks, subtaskProgress, trashedTasks } from '../core/tasks'
+import { trashDaysLeft } from '../core/trash'
+import { useOpenFromUrl } from '../hooks/useOpenFromUrl'
+import { formatTime, nowHHMM as toHHMMNow } from '../core/time'
+import { useAppStore } from '../store/useAppStore'
+import { purgeTrashNow } from '../store/trashPurge'
+import { useThemedColors } from '../theme/useThemedColors'
+
+/** 「已完成」區塊的展開狀態（每台裝置各自記住；key 以 acacia 開頭，「刪除所有資料」會一起清掉） */
+const DONE_OPEN_KEY = 'acacia_tasks_done_open'
+const readDoneOpen = () => {
+  try {
+    return localStorage.getItem(DONE_OPEN_KEY) === '1'
+  } catch {
+    return false
+  }
+}
+/** 緩緩頂端「庫存不足」區塊的展開狀態：預設收成一行，不擠掉待辦 */
+const LOW_OPEN_KEY = 'acacia_tasks_lowstock_open'
+const readLowOpen = () => {
+  try {
+    return localStorage.getItem(LOW_OPEN_KEY) === '1'
+  } catch {
+    return false
+  }
+}
+const writeDoneOpen = (open: boolean) => {
+  try {
+    localStorage.setItem(DONE_OPEN_KEY, open ? '1' : '0')
+  } catch {
+    // 無痕模式等無法寫入時只是不記住，不影響操作
+  }
+}
+
+export function TasksPage() {
+  const { t } = useTranslation()
+  const allTasks = useAppStore((s) => s.tasks)
+  // 回收桶裡的待辦不顯示在清單（也不能從搜尋結果開啟）
+  const tasks = liveTasks(allTasks)
+  const toggleTask = useAppStore((s) => s.toggleTask)
+  const rescheduleOverdue = useAppStore((s) => s.rescheduleOverdue)
+  const updateTask = useAppStore((s) => s.updateTask)
+  const removeTasks = useAppStore((s) => s.removeTasks)
+  const [editing, setEditing] = useState<Task | 'new' | null>(null)
+  const [toast, setToast] = useState<string | null>(null)
+  const clearToast = useCallback(() => setToast(null), [])
+  const [doneOpen, setDoneOpen] = useState(readDoneOpen)
+  useOpenFromUrl(tasks, setEditing)
+  // 進到緩緩時順便清掉回收桶滿 30 天的待辦（App 啟動與同步時也會清）
+  useEffect(() => purgeTrashNow(), [])
+
+  const now = useNow()
+  const todayISO = toLocalISO(now)
+  const pending = tasks.filter((x) => !x.done)
+  const done = tasks.filter((x) => x.done)
+  const overdue = overdueTasks(pending, todayISO)
+
+  const toggle = (task: Task) => {
+    const created = toggleTask(task.id, todayISO)
+    if (created) setToast(t('tasks.recurrence.created', { date: created.date }))
+  }
+  const toggleDoneOpen = () => {
+    setDoneOpen(!doneOpen)
+    writeDoneOpen(!doneOpen)
+  }
+  const clearCompleted = () => {
+    const n = removeTasks(done.map((x) => x.id))
+    if (n > 0) setToast(t('tasks.trash.movedMany', { count: n }))
+  }
+
+  return (
+    <>
+      <PageHead
+        title={t('tasks.title')}
+        actions={
+          <div className="flex flex-wrap items-center gap-3">
+            <StorageBadge compact />
+            <PageAddButton icon="tasks" label={t('tasks.add')} hint={t('common.quickAddShortcut')} onClick={() => setEditing('new')} />
+          </div>
+        }
+      />
+
+      <LowStockSection />
+
+      {tasks.length === 0 ? (
+        <EmptyState />
+      ) : (
+        <div className="grid gap-6">
+          {overdue.length > 0 && (
+            <section
+              data-overdue-triage
+              aria-labelledby="overdue-title"
+              className="rounded-(--radius-card) border border-[color:var(--hc-line-e8dfcc)] bg-[color:var(--hc-bg-f7f2e8)] p-4 shadow-soft sm:px-5"
+            >
+              <h2 id="overdue-title" className="text-[length:calc(14px*var(--fs))] font-bold text-ink">
+                {t('tasks.overdue.title', { count: overdue.length })}
+              </h2>
+              <p className="mt-1 text-[length:calc(12px*var(--fs))] text-[color:var(--hc-text-7d7462)]">{t('tasks.overdue.hint')}</p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <Button
+                  onClick={() => {
+                    const n = rescheduleOverdue('today', todayISO)
+                    if (n > 0) setToast(t('tasks.overdue.movedToday', { count: n }))
+                  }}
+                >
+                  {t('tasks.overdue.moveToday')}
+                </Button>
+                <Button
+                  variant="ghost"
+                  onClick={() => {
+                    const n = rescheduleOverdue('unscheduled', todayISO)
+                    if (n > 0) setToast(t('tasks.overdue.unscheduled', { count: n }))
+                  }}
+                >
+                  {t('tasks.overdue.unschedule')}
+                </Button>
+              </div>
+            </section>
+          )}
+
+          {pending.length > 0 && (
+            <section>
+              <h2 className="mb-3 text-sm font-bold text-muted">
+                {t('tasks.pending')} · {pending.length}
+              </h2>
+              <TaskList
+                list={pending}
+                todayISO={todayISO}
+                onToggle={toggle}
+                onEdit={setEditing}
+                onMoveToday={(task) => {
+                  if (rescheduleOverdue('today', todayISO, [task.id]) > 0) setToast(t('tasks.overdue.movedToday', { count: 1 }))
+                }}
+                nowHHMM={toHHMMNow(now)}
+                onPostpone={(task, time) => {
+                  updateTask(task.id, { time })
+                  setToast(t('tasks.pastTime.postponed', { title: task.title, time }))
+                }}
+              />
+            </section>
+          )}
+
+          {done.length > 0 && (
+            <section data-done-section>
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                <button type="button" aria-expanded={doneOpen} onClick={toggleDoneOpen} className="inline-flex items-center gap-1.5 text-sm font-bold text-muted hover:text-ink">
+                  <span aria-hidden className={`inline-block transition-transform ${doneOpen ? 'rotate-90' : ''}`}>
+                    ›
+                  </span>
+                  {t('tasks.completedCount', { count: done.length })}
+                </button>
+                <button type="button" onClick={clearCompleted} className="text-[length:calc(12px*var(--fs))] font-semibold text-sage hover:text-sage-dark">
+                  {t('tasks.clearCompleted')}
+                </button>
+              </div>
+              {doneOpen && <TaskList list={done} todayISO={todayISO} onToggle={toggle} onEdit={setEditing} />}
+            </section>
+          )}
+        </div>
+      )}
+
+      <TrashSection tasks={allTasks} onToast={setToast} />
+
+      {editing && (
+        <TaskDialog
+          key={editing === 'new' ? 'new' : editing.id}
+          task={editing === 'new' ? null : editing}
+          onClose={() => setEditing(null)}
+          onDeleted={() => setToast(t('tasks.trash.moved'))}
+        />
+      )}
+      {toast && <Toast message={toast} onDone={clearToast} />}
+    </>
+  )
+}
+
+function TaskList({
+  list,
+  todayISO,
+  onToggle,
+  onEdit,
+  onMoveToday,
+  nowHHMM = '',
+  onPostpone,
+}: {
+  list: Task[]
+  todayISO: string
+  onToggle: (task: Task) => void
+  onEdit: (task: Task) => void
+  onMoveToday?: (task: Task) => void
+  /** 現在時間 "HH:mm"：今天有指定時間、時間已過的待辦會標上「已過指定時間」 */
+  nowHHMM?: string
+  /** 一鍵順延到下一個整點或半點 */
+  onPostpone?: (task: Task, time: string) => void
+}) {
+  const { t } = useTranslation()
+  const tc = useThemedColors()
+  const weekDaysText = useWeekDaysText()
+  return (
+    <ul className="grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-3">
+      {list.map((task) => {
+        const progress = subtaskProgress(task)
+        const late = isOverdue(task, todayISO)
+        const pastTime = Boolean(nowHHMM) && isPastTime(task, todayISO, nowHHMM)
+        const slot = pastTime ? nextHalfHour(nowHHMM) : null
+        const repeat = task.recurrence && task.recurrence !== 'none' ? task.recurrence : null
+        // 選了顏色就用 10 色在目前主題的樣子；沒選就維持原本的白卡（文字沿用頁面預設）
+        const picked = tc.picked(task.bgColor, task.titleColor)
+        const colors = picked ?? tc.card('#fff', undefined)
+        return (
+          <li
+            key={task.id}
+            data-task={task.id}
+            {...tc.pickedAttr(task.bgColor, task.titleColor)}
+            className="flex items-start gap-3 rounded-(--radius-card) border border-line p-4 shadow-soft"
+            style={{ background: colors.bg }}
+          >
+            <button
+              type="button"
+              aria-label={task.done ? t('tasks.markUndone') : t('tasks.markDone')}
+              onClick={() => onToggle(task)}
+              className={`tap-target mt-0.5 grid size-5 shrink-0 place-items-center rounded-full border-2 text-[length:calc(10px*var(--fs))] text-on-sage ${task.done ? 'border-sage bg-sage' : 'border-[color:var(--hc-line-cfd8d3)] bg-paper/60'}`}
+            >
+              {task.done && <Icon name="check" className="size-[1.3em]" />}
+            </button>
+            <div className="min-w-0 flex-1">
+              <button type="button" className="w-full text-left" onClick={() => onEdit(task)}>
+                <h3 className={`font-bold ${task.done ? 'line-through opacity-50' : ''}`} style={{ color: colors.text }}>
+                  {task.title}
+                </h3>
+                <p className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-[length:calc(11px*var(--fs))] text-muted" style={picked ? { color: picked.text, opacity: 0.78 } : undefined}>
+                  {task.loc && (
+                    <span className="inline-flex items-center gap-1">
+                      <Icon name="pin" className="size-[1.5em]" /> {task.loc}
+                    </span>
+                  )}
+                  {(task.date || task.time) && (
+                    <span className="inline-flex items-center gap-1">
+                      <Icon name="calendar" className="size-[1.5em]" /> {task.date} {formatTime(task.time)}
+                      {task.durationMinutes ? ` · ${t('tasks.form.minutes', { count: task.durationMinutes })}` : ''}
+                    </span>
+                  )}
+                  {repeat && (
+                    <span className="inline-flex items-center gap-1">
+                      <Icon name="recurring" className="size-[1.5em]" /> {(repeat === 'weekly' && weekDaysText(task.weekDays)) || t(`tasks.recurrence.${repeat}`)}
+                    </span>
+                  )}
+                  {progress && (
+                    <span data-subtask-progress aria-label={t('tasks.subtasks.progress', { done: progress.done, total: progress.total })}>
+                      <Icon name="check" className="mr-0.5 inline size-[1.3em] align-[-0.2em]" />
+                      {progress.done}/{progress.total}
+                    </span>
+                  )}
+                </p>
+              </button>
+              {task.note && (
+                <TaskNote
+                  note={task.note}
+                  color={picked?.text}
+                />
+              )}
+              {pastTime && (
+                // 今天的時段已經過了：溫和的提示＋一鍵順延，跟一般未過期的靜態文字區分開來
+                <div data-past-time className="mt-2 flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-[color:var(--hc-bg-f3ecdf)] px-2 py-0.5 text-[length:calc(10.5px*var(--fs))] font-semibold text-[color:var(--hc-text-7d6a48)]">
+                    <Icon name="clock" className="size-[1.3em]" />
+                    {t('tasks.pastTime.badge')}
+                  </span>
+                  {slot && onPostpone && (
+                    <button type="button" onClick={() => onPostpone(task, slot)} className="text-[length:calc(11.5px*var(--fs))] font-bold text-sage hover:text-sage-dark">
+                      {t('tasks.pastTime.postpone', { time: slot })}
+                    </button>
+                  )}
+                </div>
+              )}
+              {late && onMoveToday && (
+                <div className="mt-2 flex flex-wrap items-center gap-2">
+                  <span className="rounded-full bg-[color:var(--hc-bg-f3ecdf)] px-2 py-0.5 text-[length:calc(10.5px*var(--fs))] font-semibold text-[color:var(--hc-text-7d6a48)]">{t('tasks.overdue.badge')}</span>
+                  <button type="button" onClick={() => onMoveToday(task)} className="text-[length:calc(11.5px*var(--fs))] font-bold text-sage hover:text-sage-dark">
+                    {t('tasks.overdue.moveOneToday')}
+                  </button>
+                </div>
+              )}
+            </div>
+          </li>
+        )
+      })}
+    </ul>
+  )
+}
+
+/** 第一次進來、還沒有任何待辦時：溫柔的空白狀態（新增一律用右上角的「新增緩緩」） */
+function EmptyState() {
+  const { t } = useTranslation()
+  return (
+    <section data-tasks-empty className="grid justify-items-center gap-4 rounded-(--radius-card) bg-paper px-6 py-10 text-center shadow-card">
+      <EmptyArt />
+      <p className="font-wenkai max-w-[26em] text-[length:calc(14px*var(--fs))] leading-relaxed text-[color:var(--hc-text-5f6b65)]">{t('tasks.empty')}</p>
+    </section>
+  )
+}
+
+/** 空白狀態的小插畫：一朵雲和一枝鼠尾草葉（純裝飾） */
+function EmptyArt() {
+  return (
+    <svg aria-hidden width="132" height="92" viewBox="0 0 132 92" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="66" cy="84" rx="44" ry="5" fill="#eef3ef" />
+      <path d="M38 46c-9 0-15-6-15-13s6-13 14-13c2-9 10-15 20-15 9 0 17 6 19 14 1 0 2-1 4-1 8 0 14 6 14 14s-6 14-14 14H38z" fill="#dff2e9" />
+      <path d="M50 30c3-2 7-2 10 0M74 26c2-1 5-1 7 1" fill="none" stroke="#b9d9c8" strokeWidth="2" strokeLinecap="round" />
+      <path d="M92 82C90 70 86 60 78 52" fill="none" stroke="#7d9a86" strokeWidth="2.2" strokeLinecap="round" />
+      <path d="M86 66c-9-1-14-7-15-14 8 0 14 5 15 14z" fill="#527b67" opacity=".85" />
+      <path d="M89 74c2-9 9-13 16-13-1 8-7 13-16 13z" fill="#7fb69c" />
+      <path d="M82 57c-5-6-4-13 0-18 4 5 5 12 0 18z" fill="#93c2ab" />
+      <circle cx="104" cy="22" r="3" fill="#f2d58a" />
+      <circle cx="112" cy="32" r="1.8" fill="#f2d58a" opacity=".7" />
+    </svg>
+  )
+}
+
+/** 回收桶：刪除的待辦保留 30 天，可以復原或永久刪除 */
+function TrashSection({ tasks, onToast }: { tasks: readonly Task[]; onToast: (msg: string) => void }) {
+  const { t } = useTranslation()
+  const restoreTask = useAppStore((s) => s.restoreTask)
+  const discardTask = useAppStore((s) => s.discardTask)
+  const [open, setOpen] = useState(false)
+  // 打開頁面時的時間：剩餘天數在頁面開著的期間不跳動（打開之後才刪除的，從刪除時間算，不會多出一天）
+  const [now] = useState(() => Date.now())
+  const entries = trashedTasks(tasks)
+  if (entries.length === 0) return null
+  return (
+    <section data-task-trash className="mt-8 border-t border-line pt-5">
+      <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="inline-flex items-center gap-1.5 text-sm font-bold text-muted hover:text-ink">
+        <span aria-hidden className={`inline-block transition-transform ${open ? 'rotate-90' : ''}`}>
+          ›
+        </span>
+        {t('tasks.trash.title', { count: entries.length })}
+      </button>
+      {open && (
+        <>
+          <p className="mt-2 text-[length:calc(12px*var(--fs))] text-muted">{t('tasks.trash.intro')}</p>
+          <ul className="mt-3 grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-3">
+            {entries.map((task) => (
+              <li key={task.id} data-trash-task={task.id} className="grid gap-2 rounded-(--radius-control) border border-dashed border-line bg-paper/70 p-3">
+                <div className="grid gap-0.5">
+                  <span className="truncate text-[length:calc(14px*var(--fs))] font-semibold text-[color:var(--hc-text-6f7a74)]">{task.title}</span>
+                  <span className="text-[length:calc(12px*var(--fs))] text-muted">{t('trash.daysLeft', { count: trashDaysLeft(task.deletedAt, Math.max(now, task.deletedAt)) })}</span>
+                </div>
+                <div className="flex gap-2">
+                  <Button
+                    variant="ghost"
+                    onClick={() => {
+                      restoreTask(task.id)
+                      onToast(t('tasks.trash.restored', { title: task.title }))
+                    }}
+                  >
+                    {t('tasks.trash.restore')}
+                  </Button>
+                  <Button
+                    variant="danger"
+                    onClick={() => {
+                      if (!window.confirm(t('trash.purgeConfirm', { title: task.title }))) return
+                      discardTask(task.id)
+                    }}
+                  >
+                    {t('trash.purge')}
+                  </Button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </section>
+  )
+}
+
+/**
+ * 庫存不足提醒：不存成待辦，每次依庫存與購物清單即時算出來。
+ * 補貨到安全庫存（例如購物清單打勾自動入庫）後就自動消失，不會留下殘留的待辦
+ */
+function LowStockSection() {
+  const { t } = useTranslation()
+  const tc = useThemedColors()
+  const inventory = useAppStore((s) => s.inventory)
+  const shopping = useAppStore((s) => s.shopping)
+  const addToShopping = useAppStore((s) => s.addInventoryToShopping)
+  const cats = useInvCategories()
+  const now = useNow()
+  const [toast, setToast] = useState<string | null>(null)
+  const [open, setOpen] = useState(readLowOpen)
+  const clearToast = useCallback(() => setToast(null), [])
+  const list = lowStockReminders(inventory, shopping)
+  if (list.length === 0) return toast ? <Toast message={toast} onDone={clearToast} /> : null
+  const time = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`
+
+  return (
+    <section className="mb-5 rounded-(--radius-card) border border-line bg-[color:var(--hc-bg-f3f8f4)] px-4 py-2.5 shadow-soft" aria-labelledby="low-stock-title">
+      <h2 id="low-stock-title" className="text-sm font-bold text-sage-dark">
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls="low-stock-list"
+          onClick={() => {
+            setOpen(!open)
+            try {
+              localStorage.setItem(LOW_OPEN_KEY, open ? '0' : '1')
+            } catch {
+              // 無法寫入時只是不記住
+            }
+          }}
+          className="flex w-full items-center gap-2 py-1 text-left"
+        >
+          <Icon name="box" className="size-[1.4em]" />
+          <span className="min-w-0 flex-1">
+            {t('tasks.lowStock.title')} · {list.length}
+          </span>
+          <span className="text-[length:calc(11px*var(--fs))] font-medium text-muted">{open ? t('tasks.lowStock.collapse') : t('tasks.lowStock.expand')}</span>
+        </button>
+      </h2>
+      {open && (
+        <div id="low-stock-list" className="pb-1.5">
+      <p className="mt-1 text-[length:calc(11px*var(--fs))] text-muted">{t('tasks.lowStock.hint')}</p>
+      <ul className="mt-3 grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-3">
+        {list.map(({ item, need, pending }) => {
+          const st = cats.of(item.cat)
+          const unit = item.unit || t('inv.defaultUnit')
+          return (
+            <li key={item.id} className="grid content-start gap-2.5 rounded-xl border border-l-4 border-line bg-paper p-3.5" style={{ borderLeftColor: tc.fg(st.fg) }}>
+              <div className="flex items-start gap-3">
+                <IconBadge name={st.icon} bg={st.bg} />
+                <Link to={`/inventory?open=${item.id}`} className="min-w-0 flex-1" aria-label={t('tasks.lowStock.openItem', { name: item.name })}>
+                  <strong className="block truncate text-sm">{item.name}</strong>
+                  <small className="mt-0.5 block text-[length:calc(11px*var(--fs))] text-muted">
+                    {t('tasks.lowStock.detail', { stock: item.stock, min: item.minStock, need, unit })}
+                  </small>
+                </Link>
+              </div>
+              {pending ? (
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center gap-1 rounded-(--radius-control) bg-sage-light px-3 py-1.5 text-xs font-bold text-sage-dark">
+                    <Icon name="check" className="size-[1.2em]" />
+                    {t('tasks.lowStock.inList', { count: pending.quantity ?? 1, unit })}
+                  </span>
+                  <Link to={`/shopping?open=${pending.id}`} className="ml-auto text-xs font-bold text-sage-dark underline-offset-2 hover:underline">
+                    {t('tasks.lowStock.goShopping')}
+                  </Link>
+                </div>
+              ) : (
+                <Button
+                  className="justify-self-end px-3! py-1.5!"
+                  onClick={() => {
+                    const n = addToShopping(item.id, toLocalISO(now), time)
+                    if (n > 0) setToast(t('inv.toast.added', { name: item.name, count: n, unit }))
+                  }}
+                >
+                  {t('inv.action.addToList', { count: need, unit })}
+                </Button>
+              )}
+            </li>
+          )
+        })}
+      </ul>
+        </div>
+      )}
+      {toast && <Toast message={toast} onDone={clearToast} />}
+    </section>
+  )
+}
+
+const URL_SPLIT_RE = /(https?:\/\/[^\s<>"']+)/g
+
+/** 待辦備註：純文字保留換行，遇到安全的 http(s) 網址自動轉為另開分頁的可點擊連結 */
+function TaskNote({ note, color }: { note: string; color?: string }) {
+  const parts = note.split(URL_SPLIT_RE)
+  return (
+    <p
+      data-task-note
+      className="mt-1.5 text-[length:calc(12px*var(--fs))] leading-relaxed break-words whitespace-pre-line text-muted"
+      style={color ? { color, opacity: 0.85 } : undefined}
+    >
+      {parts.map((part, idx) => {
+        if (idx % 2 === 1) {
+          const href = safeExternalUrl(part)
+          if (href) {
+            return (
+              <a
+                key={idx}
+                href={href}
+                {...externalLinkProps}
+                className="font-semibold text-sage-dark underline underline-offset-2 hover:text-sage"
+              >
+                {part}
+              </a>
+            )
+          }
+        }
+        return <span key={idx}>{part}</span>
+      })}
+    </p>
+  )
+}

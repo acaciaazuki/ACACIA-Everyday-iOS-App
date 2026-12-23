@@ -1,0 +1,2 @@
+"NSLocationWhenInUseUsageDescription" = "저장한 장소까지의 거리를 계산하고, 설정한 장소에 도착하거나 떠날 때 소지품을 챙기도록 알려 드리는 데 사용해요. 위치는 이 기기에서만 처리되며 전송되지 않아요.";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "‘항상’을 선택하면 앱을 닫아 두어도 설정한 장소에 도착하거나 떠날 때 소지품을 챙기도록 알려 드려요. 위치는 이 기기에서만 처리되며 전송되지 않아요.";

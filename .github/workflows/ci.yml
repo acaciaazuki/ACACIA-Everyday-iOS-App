@@ -1,0 +1,55 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  web:
+    name: 程式檢查與單元測試
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # 只檢查會打包進 App 的套件；@capacitor/cli 等開發工具不會進到 App
+      - run: npm audit --omit=dev --audit-level=high
+      - run: npx tsc -b
+      - run: npm run lint
+      - run: npm test
+      - name: 確認第三方授權清單與套件一致
+        run: npm run licenses && git diff --exit-code src/licenses/
+  ios:
+    name: iOS 編譯與模擬器測試
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run ios:sync
+      - name: 確認原生專案的外掛清單已提交
+        run: git diff --exit-code ios/
+      - run: scripts/ios-test.sh ios-output
+      - name: 取出截圖
+        if: always()
+        run: |
+          for name in ui places; do
+            xcrun xcresulttool export attachments --path "ios-output/$name.xcresult" --output-path "ios-output/screenshots/$name" || true
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ios-screenshots
+          path: ios-output/screenshots
+          if-no-files-found: ignore
