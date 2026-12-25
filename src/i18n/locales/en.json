@@ -133,6 +133,7 @@
   "calendar": {
     "title": "Calendar",
     "batch": "Add in bulk",
+    "batchShort": "Add in bulk",
     "add": "+ New event",
     "prev": "Previous month",
     "next": "Next month",
@@ -162,9 +163,9 @@
     "shopping": {
       "tag": "Shopping",
       "linkedTitle": "Linked shopping entry",
-      "readOnlyHint": "This entry is synced from Shopping & Ledger and is view-only in the calendar. Change its time, amount or name, or delete it, in the shopping list and the calendar updates automatically.",
+      "readOnlyHint": "This entry is synced from your Ledger and is view-only in the calendar. Change its time, amount or name, or delete it, in the ledger and the calendar updates automatically.",
       "archivedHint": "This entry is in the yearly ledger and is view-only in the calendar. To change it, restore it to the list from the ledger first.",
-      "goEdit": "Edit in shopping list",
+      "goEdit": "Edit in ledger",
       "goView": "View in ledger",
       "close": "Close",
       "allDay": "All day",
@@ -176,6 +177,7 @@
     "openDay": "{{date}}: see this day",
     "manage": {
       "start": "Manage",
+      "startShort": "Manage",
       "done": "Done",
       "hint": "Use the checkboxes next to events or dates to select. Shopping entries and holidays can’t be selected.",
       "bar": "Bulk actions",
@@ -212,6 +214,21 @@
     "drag": {
       "moved": "Moved “{{title}}” to {{date}}",
       "undone": "Moved back to the original date"
+    },
+    "taskDone": "Done",
+    "dayTotal": "Expenses this day",
+    "extra": {
+      "charge": "Charge {{amount}}",
+      "chargeOnly": "Charge day",
+      "expiry": "Expires",
+      "pao": "Expires after opening",
+      "replace": "Time to replace"
+    },
+    "diary": {
+      "title": "Day note",
+      "placeholder": "What happened this day?",
+      "hint": "Saved automatically when you stop typing",
+      "has": "Has a note"
     }
   },
   "places": {
@@ -328,6 +345,12 @@
     "add": "+ New task",
     "empty": "Today still feels roomy. Jot things down whenever they come to mind.",
     "pending": "To do",
+    "group": {
+      "earlier": "Earlier",
+      "today": "Today",
+      "later": "Later",
+      "anytime": "Anytime"
+    },
     "form": {
       "newTitle": "New task",
       "editTitle": "Edit task",
@@ -425,13 +448,14 @@
     }
   },
   "shopping": {
-    "title": "Shopping & budget",
+    "title": "Ledger",
     "list": "Entries",
     "count": "{{count}} entries",
     "add": "+ New entry",
     "empty": "No entries yet",
     "period": "This period ({{start}} – {{end}})",
     "budget": "{{percent}}% of budget",
+    "budgetOver": "{{amount}} over budget",
     "budgetDefaultHint": "Using the default budget of {{amount}}. Tap the icon next to it to set your own.",
     "byCategory": "By category",
     "noStore": "No store",
@@ -525,7 +549,14 @@
       "pending": "To buy",
       "done": "Purchased",
       "clearCategory": "Clear category filter",
-      "emptyFiltered": "No items match the current filter"
+      "emptyFiltered": "No items match the current filter",
+      "payment": "Payment",
+      "paymentAll": "All",
+      "noLarge": "Hide large ({{amount}}+)",
+      "noLargeHint": "Leave out single expenses of {{amount}} or more from the list and the filtered total",
+      "noFixed": "Hide fixed expenses",
+      "filteredTotal": "Filtered total",
+      "owedOnly": "To collect ({{count}})"
     },
     "addMode": {
       "label": "How to add",
@@ -603,6 +634,45 @@
       "label": "Search this period",
       "placeholder": "Item, store, note…",
       "clear": "Clear search"
+    },
+    "owed": {
+      "field": "Paid on behalf of",
+      "placeholder": "e.g. Hui",
+      "hint": "Add a name and the list shows “To collect”. Tap it once you’re paid back to mark it settled.",
+      "settledCheckbox": "Paid back (settled)",
+      "forWhom": "For: {{who}}",
+      "pending": "To collect · {{who}}",
+      "settled": "Settled · {{who}}",
+      "markSettled": "Mark {{who}}’s item as settled",
+      "markPending": "Mark {{who}}’s item as to collect"
+    },
+    "copy": {
+      "button": "Copy to today",
+      "done": "Copied “{{title}}” to today"
+    },
+    "source": {
+      "fromRecurring": "This came from the fixed expense “{{name}}”. Changing the amount here can update the fixed expense too; change the charge day in the fixed expense.",
+      "syncRecurring": "Also update the fixed expense amount ({{from}} → {{to}})",
+      "syncRecurringLater": "Also update the fixed expense and later unpaid entries ({{n}}): {{from}} → {{to}}",
+      "recurringSynced": "Updated the fixed expense “{{name}}” to {{amount}}",
+      "fromSubscription": "This was logged from the subscription “{{name}}”. Changing the amount here can update the subscription too; change the charge day in Subscriptions.",
+      "syncSubscription": "Also update the subscription amount ({{from}} → {{to}})",
+      "subscriptionSynced": "Updated the subscription “{{name}}” to {{amount}}",
+      "editRecurring": "Edit fixed expense",
+      "editSubscription": "Go to Subscriptions"
+    },
+    "carried": {
+      "title": "Still open from before ({{count}})",
+      "hint": "Not bought yet, or money you advanced has not come back. Tick, settle or delete an item to clear it. These do not count toward this period’s budget."
+    },
+    "seen": {
+      "here": "You were here",
+      "at": "Viewed no. {{n}}",
+      "position": "{{n}} of {{total}}",
+      "prev": "Previous",
+      "next": "Next",
+      "savePrev": "Save and go back",
+      "saveNext": "Save and go next"
     }
   },
   "settings": {
@@ -615,7 +685,7 @@
     "exportIcs": "Export calendar (.ics)",
     "import": "Import JSON",
     "importOk": "Data imported",
-    "importFail": "Import failed, nothing was changed: {{msg}}",
+    "importFail": "Import failed, nothing was changed. This file can't be read. Choose a JSON file you exported from ACACIA.",
     "importConfirm": "Importing replaces all your current data. Continue?",
     "fontSize": {
       "title": "Text size",
@@ -654,6 +724,7 @@
     "importIcs": "Import calendar (.ics)",
     "importIcsOk": "Imported {{count}} events",
     "importIcsEmpty": "No importable events found in this .ics file",
+    "importIcsFail": "Import failed, no events were changed. This isn't a calendar file. Choose a file ending in .ics.",
     "csv": {
       "period": "Period",
       "current": "Current list",
@@ -767,6 +838,24 @@
     "convert": {
       "button": "Convert to to-do",
       "done": "Converted “{{title}}” to an undated to-do"
+    },
+    "series": {
+      "until": "Repeat until (optional)",
+      "ask": "This event repeats. What should change?",
+      "keepPast": "Choose “Only” or “This and later” to keep earlier records as they are.",
+      "scope": {
+        "one": "Only {{date}}",
+        "following": "This and later",
+        "all": "Whole series, including past"
+      },
+      "back": "Back to editing",
+      "done": {
+        "one": "Changed only this “{{title}}”",
+        "following": "Changed this and later “{{title}}”. Earlier records are kept",
+        "all": "Changed the whole “{{title}}” series"
+      },
+      "end": "Stop repeating from here",
+      "ended": "“{{title}}” stops repeating from here. Earlier records are kept"
     }
   },
   "icons": {
@@ -821,7 +910,8 @@
       "places": "Places",
       "subscriptions": "Subscriptions",
       "inventory": "Supplies",
-      "recurring": "Fixed costs"
+      "recurring": "Fixed costs",
+      "diary": "Day notes"
     },
     "badge": {
       "events": "Event",
@@ -830,7 +920,8 @@
       "places": "Place",
       "subscriptions": "Subscription",
       "inventory": "Supply",
-      "recurring": "Fixed cost"
+      "recurring": "Fixed cost",
+      "diary": "Day note"
     },
     "field": {
       "title": "Name",
@@ -842,7 +933,8 @@
       "plan": "Plan",
       "payment": "Payment",
       "detail": "Details",
-      "invoice": "Invoice no."
+      "invoice": "Invoice no.",
+      "diary": "Text"
     },
     "create": {
       "heading": "Quick add",
@@ -1139,6 +1231,8 @@
     "recordExpense": "Log expense",
     "recordedBadge": "Logged",
     "recordedToast": "Logged \"{{name}}\" to ledger ({{date}})",
+    "unrecord": "Remove “{{name}}” from the ledger",
+    "unrecordedToast": "Removed “{{name}}” from the ledger ({{date}})",
     "missed": {
       "title": "Recent past charges not yet logged ({{count}})",
       "hint": "Subscriptions whose billing date passed while you were away — log them to the matching billing period in one tap.",
@@ -1226,7 +1320,8 @@
       "stockAdded": "{{name}} stock +{{count}} ({{stock}} {{unit}} in total)",
       "stockSame": "{{name}} stock stays at {{stock}} {{unit}}",
       "replacedOpened": "Replacement logged and opened date updated: “{{name}}”",
-      "keepOpened": "Keep original opened date"
+      "keepOpened": "Keep original opened date",
+      "usedOne": "stock −1 ({{stock}} {{unit}} left)"
     },
     "cat": {
       "personal": "Personal care",
@@ -1291,6 +1386,12 @@
     "navBadgeDetail": "{{count}} items need attention: {{low}} running low, {{due}} expiring or due for replacement",
     "row": {
       "low": "Below safety stock · Restock {{count}} {{unit}}"
+    },
+    "newExpiry": {
+      "label": "New expiry date",
+      "hint": "If you still have older ones, enter whichever date comes first.",
+      "save": "Save date",
+      "skip": "Skip"
     }
   },
   "licenses": {
@@ -1368,7 +1469,9 @@
     "imported": "Added {{count}} fixed costs",
     "importedLater": "Added {{count}} fixed costs ({{later}} belong to later periods and will appear in the expense list automatically when their period begins)",
     "add": "+ New fixed cost",
+    "addShort": "New fixed",
     "manageButton": "Manage fixed costs",
+    "manageShort": "Manage fixed",
     "edit": "Edit",
     "editNamed": "Edit “{{name}}”",
     "finished": "Finished items ({{count}})",
@@ -1502,7 +1605,8 @@
     "restoreConfirm": "Restore your data to the backup from {{time}}?\nYour current data will first be saved as a “Before restore” snapshot, so you can go back.",
     "restored": "Restored the backup from {{time}}",
     "countsSep": " · ",
-    "countsMore": "Places {{places}} · Reminders {{reminders}} · Fixed expenses {{recurring}}"
+    "countsMore": "Places {{places}} · Reminders {{reminders}} · Fixed expenses {{recurring}}",
+    "countsDiary": "Day notes {{diary}}"
   },
   "deleteData": {
     "title": "Delete all data",
@@ -1516,6 +1620,40 @@
     "done": "All data on this device has been deleted",
     "doneCloud": "All ACACIA data on this device and in Google Drive has been deleted, and you have been signed out",
     "fail": "Delete failed and your data was not changed. Check your connection and try again."
+  },
+  "welcome": {
+    "title": "Everyday things, all in one place",
+    "lead": "Your plans, the things you'll get to later, what you spent and what's running low at home, all visible as soon as you open it.",
+    "tabs": "See what it looks like inside",
+    "sample": "Sample screen",
+    "next": "Next",
+    "nextNote": "Next, you'll read the privacy policy. Agree to it and you can start.",
+    "points": {
+      "noSignup": "No sign-up",
+      "local": "Data stays on your device",
+      "noAds": "No ads"
+    },
+    "captions": {
+      "today": "What's on today and how much free time is left, at a glance.",
+      "calendar": "The whole month. Tap a day to see its plans.",
+      "tasks": "Note things that can wait and do them when you have time.",
+      "shopping": "What you bought and what this month cost, noted in seconds."
+    },
+    "demo": {
+      "meeting": "Group meeting",
+      "dinner": "Dinner with Mom",
+      "dentist": "Dentist",
+      "bill": "Pay phone bill",
+      "photos": "Sort photos",
+      "sweater": "Take sweater to the cleaner",
+      "soup": "Learn a new soup",
+      "lunch": "Lunch",
+      "metro": "Metro",
+      "tissue": "Tissues",
+      "coffee": "Coffee",
+      "spent": "Spent this period",
+      "free": "9 hours free"
+    }
   },
   "consent": {
     "language": "Language",
@@ -1555,6 +1693,7 @@
   },
   "holidays": {
     "open": "Public holidays",
+    "openShort": "Holidays",
     "title": "Import public holidays",
     "intro": "Pick a country and years to add its public holidays to your calendar. Holiday data is built into the app, so importing never connects to another service or uses your location. The default country is only guessed from your browser's time zone and language.",
     "country": "Country / region",
@@ -1649,6 +1788,7 @@
   },
   "trash": {
     "open": "Recently deleted",
+    "openShort": "Deleted",
     "title": "Recently deleted",
     "intro": "Deleted events stay here for 30 days, then are permanently deleted automatically. Restoring puts an event back in your calendar.",
     "empty": "No recently deleted events",
@@ -1679,6 +1819,7 @@
   "invoice": {
     "title": "Import e-invoices",
     "open": "Import e-invoices",
+    "openShort": "E-invoices",
     "settingsButton": "Import Taiwan e-invoice CSV",
     "privacy": "E-invoice CSV files are read only on this device and never uploaded. Carrier barcodes and seller tax IDs are not stored.",
     "pick": "Choose CSV files (multiple allowed)",
@@ -1778,6 +1919,8 @@
     "restockOnly": "Restock only",
     "skip": "Skip",
     "recordedBadge": "Logged",
-    "keptInLedgerHint": "Logged entry remains in your ledger"
+    "keptInLedgerHint": "Logged entry remains in your ledger",
+    "movedToday": "“{{title}}” is now dated today",
+    "keepDate": "Use {{date}}"
   }
 }

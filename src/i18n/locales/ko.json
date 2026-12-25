@@ -133,6 +133,7 @@
   "calendar": {
     "title": "캘린더",
     "batch": "일괄 추가",
+    "batchShort": "일괄 추가",
     "add": "＋ 일정 추가",
     "prev": "이전 달",
     "next": "다음 달",
@@ -162,9 +163,9 @@
     "shopping": {
       "tag": "쇼핑",
       "linkedTitle": "쇼핑 가계부 연동 일정",
-      "readOnlyHint": "이 일정은 '쇼핑 목록 & 가계부'에서 자동으로 동기화되어 캘린더에서는 보기만 할 수 있어요. 시간, 금액, 이름을 수정하거나 삭제하려면 쇼핑 목록에서 편집하세요. 캘린더에도 자동으로 반영돼요.",
+      "readOnlyHint": "이 일정은 '가계부'에서 자동으로 동기화되어 캘린더에서는 보기만 할 수 있어요. 시간, 금액, 이름을 수정하거나 삭제하려면 가계부에서 편집하세요. 캘린더에도 자동으로 반영돼요.",
       "archivedHint": "이 기록은 연간 가계부에 보관되어 캘린더에서는 보기만 할 수 있어요. 수정하려면 먼저 가계부에서 기록 목록으로 복원하세요.",
-      "goEdit": "쇼핑 목록에서 편집",
+      "goEdit": "가계부에서 편집",
       "goView": "가계부에서 보기",
       "close": "닫기",
       "allDay": "종일",
@@ -176,6 +177,7 @@
     "openDay": "{{date}}, 이날의 일정 보기",
     "manage": {
       "start": "일괄 관리",
+      "startShort": "일괄 관리",
       "done": "완료",
       "hint": "일정이나 날짜 옆의 체크박스로 선택하세요. 쇼핑 연동 항목과 공휴일은 선택할 수 없습니다.",
       "bar": "일괄 작업",
@@ -212,6 +214,21 @@
     "drag": {
       "moved": "“{{title}}”을(를) {{date}}(으)로 옮겼어요",
       "undone": "원래 날짜로 되돌렸어요"
+    },
+    "taskDone": "완료",
+    "dayTotal": "이날 지출 합계",
+    "extra": {
+      "charge": "결제 {{amount}}",
+      "chargeOnly": "결제일",
+      "expiry": "유통기한",
+      "pao": "개봉 후 기한",
+      "replace": "교체일"
+    },
+    "diary": {
+      "title": "하루 메모",
+      "placeholder": "이날 무슨 일이 있었나요?",
+      "hint": "입력을 멈추면 자동으로 저장됩니다",
+      "has": "메모 있음"
     }
   },
   "places": {
@@ -328,6 +345,12 @@
     "add": "＋ 할 일 추가",
     "empty": "오늘은 아직 여유로워요. 생각날 때마다 편하게 적어 두세요.",
     "pending": "진행 중",
+    "group": {
+      "earlier": "며칠 전",
+      "today": "오늘",
+      "later": "이후",
+      "anytime": "기한 없음"
+    },
     "form": {
       "newTitle": "할 일 추가",
       "editTitle": "할 일 편집",
@@ -425,13 +448,14 @@
     }
   },
   "shopping": {
-    "title": "쇼핑 목록 & 가계부",
+    "title": "가계부",
     "list": "기록 목록",
     "count": "{{count}}건",
     "add": "＋ 기록 추가",
     "empty": "아직 기록이 없어요",
     "period": "이번 기간 기록 ({{start}} – {{end}})",
     "budget": "예산 진행률 {{percent}}%",
+    "budgetOver": "{{amount}} 초과",
     "budgetDefaultHint": "지금은 기본 예산 {{amount}}로 계산하고 있어요. 옆의 아이콘을 눌러 내 예산으로 바꿀 수 있어요.",
     "byCategory": "분류별 소계",
     "noStore": "상점 미지정",
@@ -525,7 +549,14 @@
       "pending": "미구매",
       "done": "구매 완료",
       "clearCategory": "카테고리 필터 해제",
-      "emptyFiltered": "현재 필터와 일치하는 항목이 없습니다"
+      "emptyFiltered": "현재 필터와 일치하는 항목이 없습니다",
+      "payment": "결제 수단",
+      "paymentAll": "전체",
+      "noLarge": "고액 제외 ({{amount}} 이상)",
+      "noLargeHint": "건당 {{amount}} 이상인 지출을 목록과 필터 합계에서 제외합니다",
+      "noFixed": "고정 지출 제외",
+      "filteredTotal": "필터 합계",
+      "owedOnly": "받을 돈 {{count}}건"
     },
     "addMode": {
       "label": "추가 방식",
@@ -603,6 +634,45 @@
       "label": "이번 기간 기록 검색",
       "placeholder": "품명, 가게, 메모…",
       "clear": "검색 지우기"
+    },
+    "owed": {
+      "field": "누구 대신 결제/구매",
+      "placeholder": "예: 혜언니",
+      "hint": "이름을 입력하면 목록에 「받을 돈」으로 표시됩니다. 돈을 받으면 눌러서 「정산 완료」로 바꾸세요.",
+      "settledCheckbox": "받았음 (정산 완료)",
+      "forWhom": "대신 결제: {{who}}",
+      "pending": "받을 돈 · {{who}}",
+      "settled": "정산 완료 · {{who}}",
+      "markSettled": "{{who}} 항목을 정산 완료로 표시",
+      "markPending": "{{who}} 항목을 받을 돈으로 되돌리기"
+    },
+    "copy": {
+      "button": "오늘로 복사",
+      "done": "「{{title}}」을(를) 오늘 항목으로 복사했어요"
+    },
+    "source": {
+      "fromRecurring": "고정 지출 「{{name}}」에서 가져온 항목이에요. 여기서 금액을 바꾸면 고정 지출에도 함께 반영할 수 있어요. 결제일은 고정 지출에서 바꿔 주세요.",
+      "syncRecurring": "고정 지출 금액도 함께 변경 ({{from}} → {{to}})",
+      "syncRecurringLater": "고정 지출과 이후 미결제 {{n}}건의 금액도 함께 변경 ({{from}} → {{to}})",
+      "recurringSynced": "고정 지출 「{{name}}」의 금액을 {{amount}}(으)로 변경했어요",
+      "fromSubscription": "구독 「{{name}}」에서 기록된 항목이에요. 여기서 금액을 바꾸면 구독에도 함께 반영할 수 있어요. 결제일은 구독 갱신에서 바꿔 주세요.",
+      "syncSubscription": "구독 금액도 함께 변경 ({{from}} → {{to}})",
+      "subscriptionSynced": "구독 「{{name}}」의 금액을 {{amount}}(으)로 변경했어요",
+      "editRecurring": "고정 지출 수정",
+      "editSubscription": "구독 갱신으로 이동"
+    },
+    "carried": {
+      "title": "이전 기간 미처리({{count}}건)",
+      "hint": "아직 사지 않았거나 대신 낸 돈을 받지 못한 항목입니다. 체크, 정산 또는 삭제하면 사라지며 이번 기간 예산에는 포함되지 않습니다."
+    },
+    "seen": {
+      "here": "방금 본 항목",
+      "at": "{{n}}번째까지 봄",
+      "position": "{{total}}건 중 {{n}}번째",
+      "prev": "이전",
+      "next": "다음",
+      "savePrev": "저장하고 이전",
+      "saveNext": "저장하고 다음"
     }
   },
   "settings": {
@@ -615,7 +685,7 @@
     "exportIcs": "캘린더 내보내기(.ics)",
     "import": "JSON 가져오기",
     "importOk": "데이터를 가져왔어요",
-    "importFail": "가져오기에 실패해 데이터가 변경되지 않았어요: {{msg}}",
+    "importFail": "가져오기에 실패했어요. 데이터는 그대로예요. 이 파일의 내용을 읽을 수 없으니 ACACIA에서 내보낸 JSON 파일을 선택해 주세요.",
     "importConfirm": "가져오면 현재 모든 데이터가 대체돼요. 계속할까요?",
     "fontSize": {
       "title": "글자 크기",
@@ -654,6 +724,7 @@
     "importIcs": "캘린더 가져오기 (.ics)",
     "importIcsOk": "일정 {{count}}건을 가져왔습니다",
     "importIcsEmpty": "이 .ics 파일에 가져올 수 있는 일정이 없습니다",
+    "importIcsFail": "가져오기에 실패했어요. 일정은 그대로예요. 캘린더 파일이 아니에요. 확장자가 .ics인 파일을 선택해 주세요.",
     "csv": {
       "period": "기간",
       "current": "현재 목록",
@@ -767,6 +838,24 @@
     "convert": {
       "button": "할 일로 바꾸기",
       "done": "“{{title}}”을(를) 기한 없는 할 일로 바꿨어요"
+    },
+    "series": {
+      "until": "반복 종료일(선택)",
+      "ask": "반복 일정입니다. 어디까지 변경할까요?",
+      "keepPast": "‘이번만’ 또는 ‘이번 및 이후’를 선택하면 이전 기록은 그대로 남습니다.",
+      "scope": {
+        "one": "{{date}} 이번만",
+        "following": "이번 및 이후",
+        "all": "전체(과거 포함)"
+      },
+      "back": "편집으로 돌아가기",
+      "done": {
+        "one": "‘{{title}}’ 이번 일정만 변경했습니다",
+        "following": "‘{{title}}’ 이번 및 이후 일정을 변경했습니다. 이전 기록은 남아 있습니다",
+        "all": "‘{{title}}’ 전체 일정을 변경했습니다"
+      },
+      "end": "이번부터 반복 안 함",
+      "ended": "‘{{title}}’ 일정은 이번부터 반복되지 않습니다. 이전 기록은 남아 있습니다"
     }
   },
   "icons": {
@@ -821,7 +910,8 @@
       "places": "즐겨찾는 장소",
       "subscriptions": "구독",
       "inventory": "재고",
-      "recurring": "고정 지출"
+      "recurring": "고정 지출",
+      "diary": "메모"
     },
     "badge": {
       "events": "일정",
@@ -830,7 +920,8 @@
       "places": "장소",
       "subscriptions": "구독",
       "inventory": "재고",
-      "recurring": "고정 지출"
+      "recurring": "고정 지출",
+      "diary": "메모"
     },
     "field": {
       "title": "이름",
@@ -842,7 +933,8 @@
       "plan": "요금제",
       "payment": "결제 수단",
       "detail": "세부 정보",
-      "invoice": "영수증 번호"
+      "invoice": "영수증 번호",
+      "diary": "내용"
     },
     "create": {
       "heading": "빠른 추가",
@@ -1139,6 +1231,8 @@
     "recordExpense": "가계부에 기록",
     "recordedBadge": "기록됨",
     "recordedToast": "\"{{name}}\" 항목을 가계부에 기록했습니다 ({{date}})",
+    "unrecord": "「{{name}}」 가계부 기록 취소",
+    "unrecordedToast": "「{{name}}」 가계부 기록을 취소했어요 ({{date}})",
     "missed": {
       "title": "최근 결제됨 · 미기록 ({{count}})",
       "hint": "앱을 열지 않은 동안 결제일이 지난 구독 내역을 한 번에 해당 기간 가계부에 기록할 수 있어요.",
@@ -1226,7 +1320,8 @@
       "stockAdded": "{{name}} 재고 +{{count}} (총 {{stock}} {{unit}})",
       "stockSame": "{{name}} 재고는 {{stock}} {{unit}} 그대로예요",
       "replacedOpened": "교체를 기록하고 개봉일도 갱신했어요: “{{name}}”",
-      "keepOpened": "원래 개봉일 유지"
+      "keepOpened": "원래 개봉일 유지",
+      "usedOne": "재고 −1({{stock}} {{unit}} 남음)"
     },
     "cat": {
       "personal": "개인 위생",
@@ -1291,6 +1386,12 @@
     "navBadgeDetail": "확인이 필요한 용품 {{count}}개: 재고 부족 {{low}}개, 기한 임박·교체 {{due}}개",
     "row": {
       "low": "안전 재고 미만 · {{count}} {{unit}} 보충 권장"
+    },
+    "newExpiry": {
+      "label": "새 유통기한",
+      "hint": "이전 제품이 남아 있다면 더 빠른 날짜를 입력하세요.",
+      "save": "기한 저장",
+      "skip": "입력 안 함"
     }
   },
   "licenses": {
@@ -1368,7 +1469,9 @@
     "imported": "고정 지출 {{count}}건을 추가했어요",
     "importedLater": "고정 지출 {{count}}건을 추가했습니다 (그중 {{later}}건은 다음 기간 분으로, 해당 기간이 되면 자동으로 가계부 목록에 나타납니다)",
     "add": "＋ 고정 지출 추가",
+    "addShort": "고정 추가",
     "manageButton": "고정 지출 관리",
+    "manageShort": "고정 관리",
     "edit": "편집",
     "editNamed": "‘{{name}}’ 편집",
     "finished": "완료된 항목 ({{count}})",
@@ -1502,7 +1605,8 @@
     "restoreConfirm": "데이터를 {{time}} 백업으로 복원할까요?\n현재 데이터는 먼저 '복원 전' 스냅샷으로 자동 저장되어, 나중에 다시 되돌릴 수 있어요.",
     "restored": "{{time}} 백업으로 복원했어요",
     "countsSep": " · ",
-    "countsMore": "장소 {{places}} · 알림 {{reminders}} · 고정 지출 {{recurring}}"
+    "countsMore": "장소 {{places}} · 알림 {{reminders}} · 고정 지출 {{recurring}}",
+    "countsDiary": "메모 {{diary}}"
   },
   "deleteData": {
     "title": "모든 데이터 삭제",
@@ -1516,6 +1620,40 @@
     "done": "이 기기의 모든 데이터를 삭제했어요",
     "doneCloud": "이 기기와 Google Drive의 모든 ACACIA 데이터를 삭제하고 로그아웃했어요",
     "fail": "삭제에 실패해 데이터가 변경되지 않았어요. 네트워크 연결을 확인한 뒤 다시 시도해 주세요."
+  },
+  "welcome": {
+    "title": "매일의 일을 한곳에",
+    "lead": "일정, 천천히 할 일, 쓴 돈, 곧 떨어질 생활용품까지 열면 바로 보여요.",
+    "tabs": "안의 화면 살펴보기",
+    "sample": "예시 화면",
+    "next": "다음",
+    "nextNote": "다음 화면에서 개인정보 처리방침을 읽고 동의하면 시작할 수 있어요.",
+    "points": {
+      "noSignup": "가입 불필요",
+      "local": "데이터는 내 기기에",
+      "noAds": "광고 없음"
+    },
+    "captions": {
+      "today": "오늘 할 일과 남은 시간을 한눈에 봐요.",
+      "calendar": "한 달 일정이 한 화면에. 날짜를 누르면 그날 일정이 보여요.",
+      "tasks": "급하지 않은 일은 적어 두고 시간 날 때 해요.",
+      "shopping": "산 것과 이번 달 지출을 바로 기록해요."
+    },
+    "demo": {
+      "meeting": "조별 회의",
+      "dinner": "엄마와 저녁",
+      "dentist": "치과",
+      "bill": "전화 요금 내기",
+      "photos": "사진 정리",
+      "sweater": "스웨터 세탁 맡기기",
+      "soup": "새로운 국 배우기",
+      "lunch": "점심",
+      "metro": "지하철",
+      "tissue": "휴지",
+      "coffee": "커피",
+      "spent": "이번 기간 지출",
+      "free": "여유 시간 9시간"
+    }
   },
   "consent": {
     "language": "언어",
@@ -1555,6 +1693,7 @@
   },
   "holidays": {
     "open": "공휴일",
+    "openShort": "공휴일",
     "title": "공휴일 가져오기",
     "intro": "국가와 연도를 선택해 공휴일을 캘린더에 추가하세요. 공휴일 데이터는 앱에 내장되어 있어 가져올 때 다른 서비스에 연결하지 않으며 위치도 사용하지 않아요. 기본 국가는 브라우저의 시간대와 언어로만 추정해요.",
     "country": "국가/지역",
@@ -1649,6 +1788,7 @@
   },
   "trash": {
     "open": "최근 삭제",
+    "openShort": "최근 삭제",
     "title": "최근 삭제",
     "intro": "삭제한 일정은 이곳에 30일 동안 보관된 후 자동으로 영구 삭제됩니다. 복원하면 캘린더로 돌아갑니다.",
     "empty": "최근 삭제한 일정이 없습니다",
@@ -1679,6 +1819,7 @@
   "invoice": {
     "title": "전자 영수증 가져오기",
     "open": "전자 영수증 가져오기",
+    "openShort": "전자 영수증",
     "settingsButton": "대만 전자 영수증 CSV 가져오기",
     "privacy": "전자 영수증 CSV는 이 기기에서만 읽고 업로드하지 않아요. 캐리어 바코드와 판매자 사업자 번호는 저장하지 않아요.",
     "pick": "CSV 파일 선택(여러 개 가능)",
@@ -1778,6 +1919,8 @@
     "restockOnly": "재고만 보충",
     "skip": "건너뛰기",
     "recordedBadge": "기록됨",
-    "keptInLedgerHint": "기록된 내역은 가계부에 유지됩니다"
+    "keptInLedgerHint": "기록된 내역은 가계부에 유지됩니다",
+    "movedToday": "‘{{title}}’ 날짜를 오늘로 변경했습니다",
+    "keepDate": "{{date}}로 되돌리기"
   }
 }

@@ -1,4 +1,4 @@
-import { addDays } from './date'
+import { addDays, toLocalISO } from './date'
 import { isTrashExpired } from './trash'
 import { weekdayOf } from './weekDays'
 import type { Subtask, Task, TaskRecurrence } from './schema'
@@ -37,6 +37,24 @@ export const openTasks = (tasks: readonly Task[]) => liveTasks(tasks).filter((t)
 
 /** 逾期：有日期、日期早於今天、還沒完成、沒有刪除 */
 export const isOverdue = (t: Task, todayISO: string) => isLiveTask(t) && !t.done && !!t.date && t.date < todayISO
+
+/** 緩緩頁的日期分組（也是顯示順序）：前幾天 → 今天 → 之後 → 不限期 */
+export const TASK_DUE_GROUPS = ['earlier', 'today', 'later', 'anytime'] as const
+export type TaskDueGroup = (typeof TASK_DUE_GROUPS)[number]
+
+/**
+ * 把待完成的緩緩依日期分組，沒有項目的組不回傳。
+ * 有日期的組依日期、時間由早到晚（同一天沒填時間的排後面），不限期的維持加入的順序。
+ */
+export function groupTasksByDue(tasks: readonly Task[], todayISO: string): { group: TaskDueGroup; tasks: Task[] }[] {
+  const groupOf = (t: Task): TaskDueGroup => (!t.date ? 'anytime' : t.date < todayISO ? 'earlier' : t.date === todayISO ? 'today' : 'later')
+  const key = (t: Task) => `${t.date} ${t.time || '99:99'}`
+  return TASK_DUE_GROUPS.map((group) => {
+    const list = tasks.filter((t) => groupOf(t) === group)
+    if (group !== 'anytime') list.sort((a, b) => key(a).localeCompare(key(b)))
+    return { group, tasks: list }
+  }).filter((g) => g.tasks.length > 0)
+}
 
 export const overdueTasks = (tasks: readonly Task[], todayISO: string) => tasks.filter((t) => isOverdue(t, todayISO))
 
@@ -106,7 +124,8 @@ export function nextOccurrence(baseISO: string, recurrence: TaskRecurrence | und
 export function nextTaskOf(task: Task, todayISO: string, makeId: () => string): Task | null {
   const date = nextOccurrence(task.date, task.recurrence, todayISO, task.weekDays)
   if (!date) return null
-  const { id: _id, nextId: _next, deletedAt: _del, removedSubtasks: _removed, ...rest } = task
+  const { id: _id, nextId: _next, deletedAt: _del, removedSubtasks: _removed, doneAt: _doneAt, ...rest } = task
+  void _doneAt
   void _id
   void _next
   void _del
@@ -126,14 +145,22 @@ export function nextTaskOf(task: Task, todayISO: string, makeId: () => string): 
  * （記下 nextId；取消勾選再勾選，只要下一期還在就不會重複建立）。
  * 回傳新的清單與自動建立的下一期（沒有時為 undefined）。
  */
-export function toggleTaskDone(tasks: readonly Task[], id: string, todayISO: string, makeId: () => string): { tasks: Task[]; created?: Task } {
+export function toggleTaskDone(tasks: readonly Task[], id: string, todayISO: string, makeId: () => string, now: number = Date.now()): { tasks: Task[]; created?: Task } {
   const task = tasks.find((t) => t.id === id)
   if (!task) return { tasks: [...tasks] }
-  if (task.done) return { tasks: tasks.map((t) => (t.id === id ? { ...t, done: false } : t)) }
+  if (task.done)
+    return {
+      tasks: tasks.map((t) => {
+        if (t.id !== id) return t
+        const { doneAt: _doneAt, ...rest } = t
+        void _doneAt
+        return { ...rest, done: false }
+      }),
+    }
 
   const existing = task.nextId ? tasks.find((t) => t.id === task.nextId && isLiveTask(t)) : undefined
   const created = existing ? undefined : nextTaskOf(task, todayISO, makeId) ?? undefined
-  const updated = tasks.map((t) => (t.id === id ? { ...t, done: true, ...(created && { nextId: created.id }) } : t))
+  const updated = tasks.map((t) => (t.id === id ? { ...t, done: true, doneAt: now, ...(created && { nextId: created.id }) } : t))
   return created ? { tasks: [created, ...updated], created } : { tasks: updated }
 }
 
@@ -220,6 +247,24 @@ export function datedTasksByDate(tasks: readonly Task[]): Map<string, Task[]> {
     const list = out.get(task.date)
     if (list) list.push(task)
     else out.set(task.date, [task])
+  }
+  for (const list of out.values()) list.sort((a, b) => (a.time || '').localeCompare(b.time || ''))
+  return out
+}
+
+/**
+ * 行事曆回顧用：已完成（沒有刪除）的緩緩依日期分組。有日期的放在原本排的那一天；
+ * 不限期的放在勾選完成的那一天（舊資料沒有完成時間，無法放進行事曆，略過）。
+ */
+export function doneTasksByDate(tasks: readonly Task[]): Map<string, Task[]> {
+  const out = new Map<string, Task[]>()
+  for (const task of tasks) {
+    if (!isLiveTask(task) || !task.done) continue
+    const iso = /^\d{4}-\d{2}-\d{2}$/.test(task.date) ? task.date : task.doneAt ? toLocalISO(new Date(task.doneAt)) : ''
+    if (!iso) continue
+    const list = out.get(iso)
+    if (list) list.push(task)
+    else out.set(iso, [task])
   }
   for (const list of out.values()) list.sort((a, b) => (a.time || '').localeCompare(b.time || ''))
   return out

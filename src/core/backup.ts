@@ -32,6 +32,8 @@ export interface SnapshotCounts {
   places?: number
   reminders?: number
   recurring?: number
+  /** 更後來才加的日記篇數；舊的快照沒有記 */
+  diary?: number
 }
 
 export interface BackupIndex {
@@ -49,13 +51,14 @@ export const countsOf = (d: AppData): SnapshotCounts => ({
   events: d.events.length,
   // 回收桶裡的待辦不算
   tasks: d.tasks.filter((t) => t.deletedAt === undefined).length,
-  // 記帳本包含已歸檔的週期，一起算
+  // 記帳簿包含已歸檔的週期，一起算
   shopping: d.shopping.length + d.archives.reduce((n, a) => n + a.expenses.length, 0),
   inventory: d.inventory.length,
   subscriptions: d.subscriptions.length,
   places: d.places.length,
   reminders: d.reminders.length,
   recurring: d.recurring.length,
+  diary: d.diary.length,
 })
 
 /** 自動備份是否該執行：有啟用、本機有資料、距上次超過間隔，而且資料跟最新一份快照不同 */

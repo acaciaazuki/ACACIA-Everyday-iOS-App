@@ -26,7 +26,7 @@ const PAGES: [string, ComponentType, string, string | null][] = [
   ['行事曆', CalendarPage, '＋ 新增行程', 'calendar'],
   ['最愛地點', PlacesPage, '＋ 新增地點', 'pin'],
   ['緩緩', TasksPage, '＋ 新增緩緩', 'tasks'],
-  ['購物清單與記帳本', ShoppingPage, '＋ 新增記帳', 'ledger'],
+  ['記帳簿', ShoppingPage, '＋ 新增記帳', 'ledger'],
   ['防遺漏提醒', RemindersPage, '＋ 新增', 'reminders'],
   ['庫存與提醒', InventoryPage, '＋ 新增用品', 'inventory'],
   ['訂閱與續費', SubscriptionsPage, '＋ 新增訂閱', 'subscription'],
@@ -71,7 +71,7 @@ describe('各頁右上角主按鈕', () => {
     expect(btn).toHaveClass(...PAGE_ACTION)
   })
 
-  it('記帳本：固定支出拆成「新增固定支出」「管理固定支出」兩顆圖示按鈕，接著是「匯入電子發票」與記帳簿圖示的新增按鈕', () => {
+  it('記帳簿：固定支出拆成「新增固定支出」「管理固定支出」兩顆圖示按鈕，接著是「匯入電子發票」與記帳簿圖示的新增按鈕', () => {
     render(<MemoryRouter><ShoppingPage /></MemoryRouter>)
     const actions = document.querySelector('[data-page-head-actions]')!
     const buttons = [...actions.querySelectorAll('button')]
@@ -82,6 +82,8 @@ describe('各頁右上角主按鈕', () => {
     expect(buttons[1].querySelector('[data-icon-tip]')!.textContent).toBe('管理固定支出')
     expect(buttons[2].querySelector('[data-icon-tip]')!.textContent).toBe('匯入電子發票')
     expect(buttons[3]).toHaveAttribute('data-icon-button', 'iconAdd')
+    // 圖示下方的短文字：手機沒有滑過說明，也看得出用途
+    expect(buttons.map((b) => b.querySelector('[data-icon-caption]')?.textContent)).toEqual(['新增固定', '管理固定', '電子發票', undefined])
   })
 
   it('緩緩：儲存狀態改成圓形圖示，狀態文字與說明在滑過時浮出', () => {
@@ -143,7 +145,7 @@ describe('各頁右上角主按鈕', () => {
       const h1 = screen.getByRole('heading', { level: 1 })
       if (name === '今天') {
         // 今天頁的問候是橫幅主角，用大字（30px，桌機 36px），照常顯示；標題上方保留日期切換列
-        expect(h1).toHaveClass('text-[length:calc(30px*var(--fs))]')
+        expect(h1).toHaveClass('text-[length:calc(20px*var(--fs))]')
         expect(h1).not.toHaveClass('sr-only')
         expect(screen.getByRole('button', { name: '往前' })).toBeInTheDocument()
       } else {

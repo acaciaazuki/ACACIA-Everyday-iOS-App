@@ -45,7 +45,7 @@
     "bannerTextEmpty": "今天還很空，想安排什麼就慢慢加，不安排也很好。",
     "bannerTextBusy": "今天排得滿滿的，記得在中間留一點時間喝口水、喘口氣。",
     "statEvents": "個行程",
-    "statTasks": "個待辦",
+    "statTasks": "個緩緩",
     "statFree": "自由時間",
     "timeline": "今天的時間軸",
     "fullSchedule": "查看完整日程 →",
@@ -59,10 +59,10 @@
     "midnight": "午夜・以下是明天凌晨",
     "quick": "順手完成",
     "all": "全部 →",
-    "quickEmpty": "目前沒有待辦事項",
+    "quickEmpty": "目前沒有緩緩",
     "quickInTimeline": "今天的緩緩都列在時間軸裡了",
-    "quickPlaceholder": "輸入待辦事項按 Enter…",
-    "quickAdd": "＋ 新增待辦",
+    "quickPlaceholder": "輸入緩緩事項按 Enter…",
+    "quickAdd": "＋ 新增緩緩",
     "prev": "往前",
     "next": "往後",
     "backToToday": "回到今天",
@@ -85,7 +85,7 @@
     "lowStock": "{{count}} 項用品庫存不足，記得安排採購",
     "dateNav": "切換日期",
     "summary": "今天的摘要",
-    "taskSource": "待辦",
+    "taskSource": "緩緩",
     "subsSoon": {
       "title": "近期訂閱續費提醒",
       "manage": "管理 →"
@@ -105,7 +105,7 @@
     "freeBasisToday": "剩餘自由時間＝作息 {{range}} 扣掉已安排與已經過去的時間",
     "workEndNamed": "{{name}}結束",
     "rhythmFrom": "{{range}}（{{name}}）",
-    "editTask": "編輯待辦「{{title}}」",
+    "editTask": "編輯緩緩「{{title}}」",
     "also": {
       "title": "今天也要留意",
       "tagEvent": "行程",
@@ -133,6 +133,7 @@
   "calendar": {
     "title": "行事曆",
     "batch": "批次新增",
+    "batchShort": "批次新增",
     "add": "＋ 新增行程",
     "prev": "上個月",
     "next": "下個月",
@@ -162,10 +163,10 @@
     "shopping": {
       "tag": "購物",
       "linkedTitle": "購物記帳連動行程",
-      "readOnlyHint": "這筆行程由「購物清單＆記帳本」自動同步，在行事曆只能查看。要修改時間、金額、名稱或刪除，請到購物清單編輯，行事曆會自動跟著更新。",
-      "archivedHint": "這筆記帳已收進年度記帳本，在行事曆只能查看。需要修改時，請先在記帳本還原到記帳清單。",
-      "goEdit": "前往購物清單編輯",
-      "goView": "前往記帳本查看",
+      "readOnlyHint": "這筆行程由「記帳簿」自動同步，在行事曆只能查看。要修改時間、金額、名稱或刪除，請到記帳簿編輯，行事曆會自動跟著更新。",
+      "archivedHint": "這筆記帳已收進年度記帳簿，在行事曆只能查看。需要修改時，請先在記帳簿還原到記帳清單。",
+      "goEdit": "前往記帳簿編輯",
+      "goView": "前往記帳簿查看",
       "close": "關閉",
       "allDay": "整天",
       "done": "已買到",
@@ -176,6 +177,7 @@
     "openDay": "{{date}}，查看這天的行程",
     "manage": {
       "start": "批次管理",
+      "startShort": "批次管理",
       "done": "完成",
       "hint": "點行程或日期旁的勾選框來選取。購物連動與國定假日不能選取。",
       "bar": "批次操作",
@@ -212,6 +214,21 @@
     "drag": {
       "moved": "已將「{{title}}」移至 {{date}}",
       "undone": "已移回原本的日期"
+    },
+    "taskDone": "已完成",
+    "dayTotal": "當天記帳合計",
+    "extra": {
+      "charge": "扣款 {{amount}}",
+      "chargeOnly": "扣款日",
+      "expiry": "到期",
+      "pao": "開封後到期",
+      "replace": "該更換"
+    },
+    "diary": {
+      "title": "日記",
+      "placeholder": "這天發生了什麼？",
+      "hint": "停止輸入後會自動儲存",
+      "has": "這天有日記"
     }
   },
   "places": {
@@ -328,16 +345,22 @@
     "add": "＋ 新增緩緩",
     "empty": "今天還很寬敞，想到什麼再隨時記下來就好。",
     "pending": "待完成",
+    "group": {
+      "earlier": "前幾天",
+      "today": "今天",
+      "later": "之後",
+      "anytime": "不限期"
+    },
     "form": {
-      "newTitle": "新增待辦",
-      "editTitle": "編輯待辦",
-      "title": "待辦事項",
+      "newTitle": "新增緩緩",
+      "editTitle": "編輯緩緩",
+      "title": "緩緩事項",
       "titlePlaceholder": "要做什麼呢？",
       "loc": "地點",
       "date": "日期",
       "time": "時間",
       "color": "卡片背景色",
-      "titleRequired": "請輸入待辦事項",
+      "titleRequired": "請輸入緩緩事項",
       "textColor": "文字顏色",
       "textColorHint": "先選卡片背景色，才能選文字顏色。",
       "preview": "預覽",
@@ -406,11 +429,11 @@
     },
     "trash": {
       "title": "回收桶（保留 30 天）・{{count}}",
-      "intro": "刪除的待辦會在這裡保留 30 天，之後自動永久刪除。",
+      "intro": "刪除的緩緩會在這裡保留 30 天，之後自動永久刪除。",
       "restore": "復原",
       "restored": "已復原「{{title}}」",
       "moved": "已移到回收桶，30 天內可以復原",
-      "movedMany": "已把 {{count}} 件已完成的待辦移到回收桶",
+      "movedMany": "已把 {{count}} 件已完成的緩緩移到回收桶",
       "moveTo": "移到回收桶"
     },
     "quickParsed": "會排在 {{when}}：{{title}}",
@@ -425,13 +448,14 @@
     }
   },
   "shopping": {
-    "title": "購物清單 & 記帳本",
+    "title": "記帳簿",
     "list": "記帳清單",
     "count": "{{count}} 筆",
     "add": "＋ 新增記帳",
     "empty": "尚無記帳紀錄",
     "period": "本期記帳（{{start}} – {{end}}）",
     "budget": "預算進度 {{percent}}%",
+    "budgetOver": "超出 {{amount}}",
     "budgetDefaultHint": "目前以預設預算 {{amount}} 計算，點旁邊的圖示可以改成你的預算。",
     "byCategory": "分類小計",
     "noStore": "未指定商店",
@@ -460,8 +484,8 @@
       "statusAuto": "填了金額會自動當作已付款，也可以自己切換。",
       "note": "備註",
       "notePlaceholder": "選填",
-      "pastPeriodHint": "此日期早於本期，儲存後會自動歸入下方年度記帳本的「{{start}} – {{end}}」週期，可直接點擊修改。",
-      "archivedToPastToast": "已歸入歷史帳本（{{start}} – {{end}}），已在下方為你展開",
+      "pastPeriodHint": "此日期早於本期，儲存後會自動歸入下方年度記帳簿的「{{start}} – {{end}}」週期，可直接點擊修改。",
+      "archivedToPastToast": "已歸入歷史記帳簿（{{start}} – {{end}}），已在下方為你展開",
       "more": "更多選項（數量單價、商店、付款方式、備註、顏色）",
       "payment": "付款方式",
       "paymentPlaceholder": "例如：信用卡、現金、LINE Pay"
@@ -470,19 +494,19 @@
       "button": "歸檔本期",
       "nothing": "本期還沒有記帳可以歸檔",
       "confirmTitle": "歸檔本期記帳",
-      "confirmText": "會把本期（{{start}} – {{end}}）的 {{count}} 筆記帳收進 {{year}} 年記帳本，記帳清單會重新開始。之後可以在記帳本裡還原。",
+      "confirmText": "會把本期（{{start}} – {{end}}）的 {{count}} 筆記帳收進 {{year}} 年記帳簿，記帳清單會重新開始。之後可以在記帳簿裡還原。",
       "confirm": "歸檔"
     },
     "ledger": {
-      "title": "年度記帳本",
+      "title": "年度記帳簿",
       "year": "年份",
       "empty": "還沒有歸檔的週期。每期結束（每月 10 日起）會自動收進來，也可以按「歸檔本期」手動封存。",
-      "yearBook": "{{year}} 年記帳本",
+      "yearBook": "{{year}} 年記帳簿",
       "yearSummary": "共 {{periods}} 期 ·",
       "range": "{{start}} – {{end}}",
       "restore": "還原到記帳清單",
       "searchPlaceholder": "搜尋歷史品名、商店、分類或備註…",
-      "searchEmpty": "歷史帳本中沒有符合搜尋條件的紀錄",
+      "searchEmpty": "歷史記帳簿中沒有符合搜尋條件的紀錄",
       "searchResultTitle": "歷史搜尋結果（{{count}} 筆） ·"
     },
     "qtyOnly": "數量 {{count}}",
@@ -496,7 +520,7 @@
       "preview": "這一期：{{start}} – {{end}}",
       "hint": "預設每月 10 日（到次月 9 日）。選 1 日就是自然月；選 29–31 日時，沒有那一天的月份會從月底開始，每一天都只會算在一期裡。",
       "edit": "調整每月記帳結算日",
-      "settingsHelp": "配合發薪日或信用卡結帳日，決定記帳本每一期從幾號開始。改了之後，本期統計與之後的歸檔都依新的日期計算，已歸檔的記帳不會變動。"
+      "settingsHelp": "配合發薪日或信用卡結帳日，決定記帳簿每一期從幾號開始。改了之後，本期統計與之後的歸檔都依新的日期計算，已歸檔的記帳不會變動。"
     },
     "upcoming": {
       "toggle": "之後各期已排定 {{count}} 筆",
@@ -525,7 +549,14 @@
       "pending": "待買",
       "done": "已購",
       "clearCategory": "清除分類篩選",
-      "emptyFiltered": "沒有符合目前篩選條件的項目"
+      "emptyFiltered": "沒有符合目前篩選條件的項目",
+      "payment": "付款方式",
+      "paymentAll": "全部",
+      "noLarge": "不含大額（{{amount}} 以上）",
+      "noLargeHint": "單筆 {{amount}} 以上的支出不列入清單與篩選後合計",
+      "noFixed": "不含固定支出",
+      "filteredTotal": "篩選後合計",
+      "owedOnly": "待轉帳 {{count}} 筆"
     },
     "addMode": {
       "label": "新增方式",
@@ -603,6 +634,45 @@
       "label": "搜尋本期記帳",
       "placeholder": "品名、商店、備註…",
       "clear": "清除搜尋"
+    },
+    "owed": {
+      "field": "幫誰代購／代墊",
+      "placeholder": "例如：小惠姊",
+      "hint": "填了對象，清單上會標「待轉帳」，收回錢後點一下就變成「已結清」。",
+      "settledCheckbox": "已經收回，已結清",
+      "forWhom": "代購：{{who}}",
+      "pending": "待轉帳 · {{who}}",
+      "settled": "已結清 · {{who}}",
+      "markSettled": "把 {{who}} 這筆標記為已結清",
+      "markPending": "把 {{who}} 這筆改回待轉帳"
+    },
+    "copy": {
+      "button": "複製到今天",
+      "done": "已把「{{title}}」複製成今天的一筆"
+    },
+    "source": {
+      "fromRecurring": "這筆是從固定支出「{{name}}」帶入的。在這裡改金額可以一併更新固定支出，扣款日請到固定支出修改。",
+      "syncRecurring": "同時更新固定支出的金額（{{from}} → {{to}}）",
+      "syncRecurringLater": "同時更新固定支出與之後未付款 {{n}} 期的金額（{{from}} → {{to}}）",
+      "recurringSynced": "已把固定支出「{{name}}」的金額更新為 {{amount}}",
+      "fromSubscription": "這筆是從訂閱「{{name}}」入帳的。在這裡改金額可以一併更新訂閱，扣款日請到訂閱續費修改。",
+      "syncSubscription": "同時更新訂閱續費的金額（{{from}} → {{to}}）",
+      "subscriptionSynced": "已把訂閱「{{name}}」的金額更新為 {{amount}}",
+      "editRecurring": "修改固定支出",
+      "editSubscription": "前往訂閱續費"
+    },
+    "carried": {
+      "title": "之前還沒處理完的（{{count}} 筆）",
+      "hint": "還沒買到，或代墊的錢還沒收回。打勾、結清或刪除後就會從這裡消失，不計入本期預算。"
+    },
+    "seen": {
+      "here": "剛剛看到這裡",
+      "at": "看到第 {{n}} 筆",
+      "position": "第 {{n}} 筆，共 {{total}} 筆",
+      "prev": "上一筆",
+      "next": "下一筆",
+      "savePrev": "儲存並看上一筆",
+      "saveNext": "儲存並看下一筆"
     }
   },
   "settings": {
@@ -615,7 +685,7 @@
     "exportIcs": "匯出行事曆（.ics）",
     "import": "匯入 JSON",
     "importOk": "已匯入資料",
-    "importFail": "匯入失敗，資料沒有變動：{{msg}}",
+    "importFail": "匯入失敗，資料沒有變動。這個檔案的內容讀不懂，請選之前從 ACACIA 匯出的 JSON 檔。",
     "importConfirm": "匯入會取代目前所有資料，確定嗎？",
     "fontSize": {
       "title": "字體大小",
@@ -654,6 +724,7 @@
     "importIcs": "匯入行事曆（.ics）",
     "importIcsOk": "已匯入 {{count}} 筆行程",
     "importIcsEmpty": "這個 .ics 檔案裡沒有可匯入的行程",
+    "importIcsFail": "匯入失敗，行程沒有變動。這個檔案不是行事曆檔，請選副檔名是 .ics 的檔案。",
     "csv": {
       "period": "週期",
       "current": "目前清單",
@@ -765,8 +836,26 @@
       "notifyTitle": "行程提醒"
     },
     "convert": {
-      "button": "轉為緩緩待辦",
-      "done": "已轉為不限期的緩緩待辦「{{title}}」"
+      "button": "轉為緩緩",
+      "done": "已轉為不限期的緩緩「{{title}}」"
+    },
+    "series": {
+      "until": "重複到哪一天（選填）",
+      "ask": "這是重複行程，要改哪些？",
+      "keepPast": "選「只改」或「這次和之後」，之前的紀錄都會留著。",
+      "scope": {
+        "one": "只改 {{date}} 這次",
+        "following": "這次和之後都改",
+        "all": "整個系列（含過去）"
+      },
+      "back": "返回修改",
+      "done": {
+        "one": "只改了這一次的「{{title}}」",
+        "following": "已更改這次和之後的「{{title}}」，之前的紀錄都留著",
+        "all": "已更改整個系列的「{{title}}」"
+      },
+      "end": "這次起不再重複",
+      "ended": "「{{title}}」這次起不再重複，之前的紀錄都留著"
     }
   },
   "icons": {
@@ -821,16 +910,18 @@
       "places": "最愛地點",
       "subscriptions": "訂閱",
       "inventory": "庫存",
-      "recurring": "固定支出"
+      "recurring": "固定支出",
+      "diary": "日記"
     },
     "badge": {
       "events": "行程",
-      "tasks": "待辦",
+      "tasks": "緩緩",
       "shopping": "記帳",
       "places": "地點",
       "subscriptions": "訂閱",
       "inventory": "庫存",
-      "recurring": "固定支出"
+      "recurring": "固定支出",
+      "diary": "日記"
     },
     "field": {
       "title": "名稱",
@@ -842,16 +933,17 @@
       "plan": "方案",
       "payment": "付款方式",
       "detail": "細節",
-      "invoice": "發票號碼"
+      "invoice": "發票號碼",
+      "diary": "內容"
     },
     "create": {
       "heading": "快速新增",
-      "hint": "輸入「+」開頭可以直接新增待辦、行程或記帳，例如「+午餐 120」",
-      "task": "新增為緩緩待辦",
+      "hint": "輸入「+」開頭可以直接新增緩緩、行程或記帳，例如「+午餐 120」",
+      "task": "新增為緩緩",
       "event": "新增為今日行程",
       "expense": "新增為記帳",
       "expenseMeta": "{{title}} · {{amount}}",
-      "addedTask": "已新增待辦「{{title}}」",
+      "addedTask": "已新增緩緩「{{title}}」",
       "addedEvent": "已新增行程「{{title}}」",
       "addedExpense": "已新增記帳「{{title}}」"
     }
@@ -879,7 +971,7 @@
     "signOutKeep": "僅中斷雲端連結（保留這台電腦上的資料）",
     "signOutKeepHint": "適合自己的電腦：之後再登入就能繼續同步。",
     "signOutClear": "登出並清除這台電腦上的所有本機資料",
-    "signOutClearHint": "適合共用電腦：清空這台電腦上的行程、待辦、記帳、快照、偏好設定與離線快取。",
+    "signOutClearHint": "適合共用電腦：清空這台電腦上的行程、緩緩、記帳、快照、偏好設定與離線快取。",
     "signOutClearConfirm": "要登出並清除這台電腦上的所有 ACACIA 資料嗎？雲端上的資料會保留，之後在自己的裝置登入就能取回。",
     "signOutClearConfirmUnsynced": "目前還有修改沒有同步到雲端，清除後這些修改會消失。確定要登出並清除這台電腦上的所有 ACACIA 資料嗎？",
     "signOutClearing": "正在清除…",
@@ -906,7 +998,7 @@
     },
     "accountSwitch": {
       "title": "登入了不同的 Google 帳號",
-      "intro": "「{{name}}」跟這台裝置上次同步的帳號不同，而這台裝置上還有資料。為了避免把別人的行程、待辦與記帳混進這個帳號，同步先暫停，請選擇：",
+      "intro": "「{{name}}」跟這台裝置上次同步的帳號不同，而這台裝置上還有資料。為了避免把別人的行程、緩緩與記帳混進這個帳號，同步先暫停，請選擇：",
       "useCloud": "改用新帳號的雲端資料（先清除這台裝置上的舊帳號資料）",
       "useCloudHint": "適合共用電腦：清掉這台裝置上的舊資料與快照，舊帳號雲端上的資料不受影響。",
       "merge": "將這台裝置目前的資料合併進新帳號",
@@ -1136,13 +1228,15 @@
     },
     "planSuggest": "Pro|Plus|學生|試用|親友分享|家庭方案",
     "paymentSuggest": "信用卡|Apple Pay|Google Pay|LINE Pay|街口支付|銀行轉帳",
-    "recordExpense": "記進帳本",
+    "recordExpense": "記進記帳簿",
     "recordedBadge": "已記帳",
-    "recordedToast": "已將「{{name}}」記進記帳本（{{date}}）",
+    "recordedToast": "已將「{{name}}」記進記帳簿（{{date}}）",
+    "unrecord": "取消「{{name}}」的記帳",
+    "unrecordedToast": "已取消「{{name}}」的記帳（{{date}}）",
     "missed": {
-      "title": "近期已扣款、尚未記進帳本（{{count}}）",
-      "hint": "前陣子沒開 App 時已經過了扣款日的訂閱，可一鍵補記進對應週期的帳本。",
-      "logBtn": "補記帳本"
+      "title": "近期已扣款、尚未記進記帳簿（{{count}}）",
+      "hint": "前陣子沒開 App 時已經過了扣款日的訂閱，可一鍵補記進對應週期的記帳簿。",
+      "logBtn": "補記帳"
     }
   },
   "inv": {
@@ -1226,7 +1320,8 @@
       "stockAdded": "{{name}}庫存 +{{count}}（共 {{stock}} {{unit}}）",
       "stockSame": "{{name}}庫存維持 {{stock}} {{unit}}",
       "replacedOpened": "已記錄更換並同步更新開封日：「{{name}}」",
-      "keepOpened": "保留原開封日"
+      "keepOpened": "保留原開封日",
+      "usedOne": "庫存 −1（剩 {{stock}} {{unit}}）"
     },
     "cat": {
       "personal": "個人護理",
@@ -1291,6 +1386,12 @@
     "navBadgeDetail": "{{count}} 項用品需要注意：庫存不足 {{low}} 項、即將到期或該汰換 {{due}} 項",
     "row": {
       "low": "低於安全庫存 · 建議補 {{count}} {{unit}}"
+    },
+    "newExpiry": {
+      "label": "新的有效期限",
+      "hint": "家裡還有舊的沒用完時，填比較早到期的那個。",
+      "save": "存下期限",
+      "skip": "不用填"
     }
   },
   "licenses": {
@@ -1368,7 +1469,9 @@
     "imported": "已加入 {{count}} 筆固定支出",
     "importedLater": "已加入 {{count}} 筆固定支出（其中 {{later}} 筆屬於之後各期，到期時會自動出現在記帳清單）",
     "add": "＋ 新增固定支出",
+    "addShort": "新增固定",
     "manageButton": "管理固定支出",
+    "manageShort": "管理固定",
     "edit": "編輯",
     "editNamed": "編輯「{{name}}」",
     "finished": "已完成的項目（{{count}}）",
@@ -1496,13 +1599,14 @@
       "beforeRestore": "還原前",
       "beforeMigration": "轉換共享行程前"
     },
-    "counts": "行程 {{events}}・待辦 {{tasks}}・記帳 {{shopping}}・庫存 {{inventory}}・訂閱 {{subscriptions}}",
+    "counts": "行程 {{events}}・緩緩 {{tasks}}・記帳 {{shopping}}・庫存 {{inventory}}・訂閱 {{subscriptions}}",
     "restore": "還原",
     "restoreLabel": "還原 {{time}} 的備份",
     "restoreConfirm": "要把資料還原到 {{time}} 的備份嗎？\n目前的資料會先自動存成一份「還原前」快照，之後仍可以還原回來。",
     "restored": "已還原到 {{time}} 的備份",
     "countsSep": "・",
-    "countsMore": "地點 {{places}}・提醒 {{reminders}}・固定支出 {{recurring}}"
+    "countsMore": "地點 {{places}}・提醒 {{reminders}}・固定支出 {{recurring}}",
+    "countsDiary": "日記 {{diary}}"
   },
   "deleteData": {
     "title": "刪除所有資料",
@@ -1516,6 +1620,40 @@
     "done": "已刪除這台裝置上的所有資料",
     "doneCloud": "已刪除這台裝置與 Google Drive 上的所有 ACACIA 資料，並已登出",
     "fail": "刪除失敗，資料沒有變動。請確認網路連線後再試一次。"
+  },
+  "welcome": {
+    "title": "把每天的事，放在一個地方",
+    "lead": "行程、想慢慢做的事、花掉的錢、家裡快用完的東西，打開就看得到。",
+    "tabs": "看看裡面長什麼樣子",
+    "sample": "範例畫面",
+    "next": "下一步",
+    "nextNote": "下一步會請你閱讀隱私權政策，同意後就能開始用。",
+    "points": {
+      "noSignup": "不用註冊",
+      "local": "資料存在你的裝置",
+      "noAds": "沒有廣告"
+    },
+    "captions": {
+      "today": "今天有什麼事、還有多少空檔，一眼看完。",
+      "calendar": "整個月的行程，點一天就看當天。",
+      "tasks": "不急的事先記著，有空再做。",
+      "shopping": "買了什麼、這個月花了多少，隨手記。"
+    },
+    "demo": {
+      "meeting": "小組討論",
+      "dinner": "跟媽媽吃飯",
+      "dentist": "看牙醫",
+      "bill": "繳電話費",
+      "photos": "整理照片",
+      "sweater": "把毛衣送洗",
+      "soup": "學一道新的湯",
+      "lunch": "午餐",
+      "metro": "捷運",
+      "tissue": "衛生紙",
+      "coffee": "咖啡",
+      "spent": "本期記帳",
+      "free": "還有 9 小時空檔"
+    }
   },
   "consent": {
     "language": "語言",
@@ -1555,6 +1693,7 @@
   },
   "holidays": {
     "open": "國定假日",
+    "openShort": "國定假日",
     "title": "匯入國定假日",
     "intro": "選擇國家與年份，把國定假日放進行事曆。假日資料已內建在 App 中，匯入時不會連線到其他服務，也不會使用你的位置；預設國家只依瀏覽器的時區與語言推測。",
     "country": "國家／地區",
@@ -1649,6 +1788,7 @@
   },
   "trash": {
     "open": "最近刪除",
+    "openShort": "最近刪除",
     "title": "最近刪除",
     "intro": "刪除的行程會在這裡保留 30 天，之後自動永久刪除。還原後會回到行事曆。",
     "empty": "沒有最近刪除的行程",
@@ -1679,6 +1819,7 @@
   "invoice": {
     "title": "匯入電子發票",
     "open": "匯入電子發票",
+    "openShort": "電子發票",
     "settingsButton": "匯入財政部電子發票 CSV",
     "privacy": "電子發票 CSV 只在這台裝置上解析，不會連網上傳；也不會儲存載具條碼與商店統編。",
     "pick": "選擇 CSV 檔案（可多選）",
@@ -1778,6 +1919,8 @@
     "restockOnly": "僅補庫存",
     "skip": "略過",
     "recordedBadge": "已記帳",
-    "keptInLedgerHint": "已記帳目仍保留於家計簿"
+    "keptInLedgerHint": "已記帳目仍保留於記帳簿",
+    "movedToday": "「{{title}}」的日期已改成今天",
+    "keepDate": "改回 {{date}}"
   }
 }

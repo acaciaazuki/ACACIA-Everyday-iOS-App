@@ -133,6 +133,7 @@
   "calendar": {
     "title": "Calendrier",
     "batch": "Ajout groupé",
+    "batchShort": "Ajout groupé",
     "add": "+ Nouvel événement",
     "prev": "Mois précédent",
     "next": "Mois suivant",
@@ -162,10 +163,10 @@
     "shopping": {
       "tag": "Achats",
       "linkedTitle": "Dépense liée",
-      "readOnlyHint": "Cette dépense est synchronisée depuis Achats et budget et n’est consultable que dans le calendrier. Modifiez son heure, son montant ou son nom, ou supprimez-la, depuis la liste d’achats : le calendrier se met à jour automatiquement.",
-      "archivedHint": "Cette dépense se trouve dans le registre annuel et n’est consultable que dans le calendrier. Pour la modifier, restaurez-la d’abord dans la liste depuis le registre.",
-      "goEdit": "Modifier dans la liste d’achats",
-      "goView": "Voir dans le registre",
+      "readOnlyHint": "Cette dépense est synchronisée depuis votre carnet de comptes et n’est consultable que dans le calendrier. Modifiez son heure, son montant ou son nom, ou supprimez-la, depuis le carnet de comptes : le calendrier se met à jour automatiquement.",
+      "archivedHint": "Cette dépense se trouve dans le carnet de comptes annuel et n’est consultable que dans le calendrier. Pour la modifier, restaurez-la d’abord dans la liste depuis le carnet de comptes.",
+      "goEdit": "Modifier dans le carnet de comptes",
+      "goView": "Voir dans le carnet de comptes",
       "close": "Fermer",
       "allDay": "Toute la journée",
       "done": "Acheté",
@@ -176,6 +177,7 @@
     "openDay": "{{date}} : voir ce jour",
     "manage": {
       "start": "Gérer",
+      "startShort": "Gérer",
       "done": "Terminé",
       "hint": "Utilisez les cases à côté des événements ou des dates pour sélectionner. Les achats liés et les jours fériés ne peuvent pas être sélectionnés.",
       "bar": "Actions groupées",
@@ -212,6 +214,21 @@
     "drag": {
       "moved": "« {{title}} » déplacé au {{date}}",
       "undone": "Remis à la date d’origine"
+    },
+    "taskDone": "Terminé",
+    "dayTotal": "Dépenses du jour",
+    "extra": {
+      "charge": "Prélèvement {{amount}}",
+      "chargeOnly": "Jour de prélèvement",
+      "expiry": "Expire",
+      "pao": "Expire après ouverture",
+      "replace": "À remplacer"
+    },
+    "diary": {
+      "title": "Note du jour",
+      "placeholder": "Que s’est-il passé ce jour-là ?",
+      "hint": "Enregistré automatiquement dès que vous arrêtez d’écrire",
+      "has": "Contient une note"
     }
   },
   "places": {
@@ -328,6 +345,12 @@
     "add": "+ Nouvelle tâche",
     "empty": "La journée est encore bien dégagée. Notez les choses dès qu’elles vous viennent.",
     "pending": "À faire",
+    "group": {
+      "earlier": "Jours précédents",
+      "today": "Aujourd’hui",
+      "later": "Plus tard",
+      "anytime": "Sans date"
+    },
     "form": {
       "newTitle": "Nouvelle tâche",
       "editTitle": "Modifier la tâche",
@@ -425,13 +448,14 @@
     }
   },
   "shopping": {
-    "title": "Achats et budget",
+    "title": "Carnet de comptes",
     "list": "Dépenses",
     "count": "{{count}} dépense(s)",
     "add": "+ Nouvelle dépense",
     "empty": "Aucune dépense pour l’instant",
     "period": "Période en cours ({{start}} – {{end}})",
     "budget": "{{percent}} % du budget",
+    "budgetOver": "Dépassement de {{amount}}",
     "budgetDefaultHint": "Calculé avec le budget par défaut de {{amount}}. Touchez l’icône à côté pour définir le vôtre.",
     "byCategory": "Par catégorie",
     "noStore": "Aucun magasin",
@@ -460,7 +484,7 @@
       "statusAuto": "Saisir un montant le marque automatiquement comme payé ; vous pouvez changer vous-même.",
       "note": "Note",
       "notePlaceholder": "Facultatif",
-      "pastPeriodHint": "Cette date précède la période actuelle : elle sera classée automatiquement dans « {{start}} – {{end}} » du livre annuel ci-dessous, où vous pourrez la modifier en un clic.",
+      "pastPeriodHint": "Cette date précède la période actuelle : elle sera classée automatiquement dans « {{start}} – {{end}} » du carnet de comptes annuel ci-dessous, où vous pourrez la modifier en un clic.",
       "archivedToPastToast": "Classé dans l’archive ({{start}} – {{end}}) et déplié ci-dessous",
       "more": "Plus d’options (quantité et prix unitaire, magasin, paiement, note, couleur)",
       "payment": "Moyen de paiement",
@@ -470,14 +494,14 @@
       "button": "Archiver cette période",
       "nothing": "Rien à archiver pour cette période",
       "confirmTitle": "Archiver cette période",
-      "confirmText": "{{count}} dépense(s) de cette période ({{start}} – {{end}}) seront déplacées dans le registre {{year}} et la liste repartira de zéro. Vous pourrez les restaurer depuis le registre plus tard.",
+      "confirmText": "{{count}} dépense(s) de cette période ({{start}} – {{end}}) seront déplacées dans le carnet de comptes {{year}} et la liste repartira de zéro. Vous pourrez les restaurer depuis le carnet de comptes plus tard.",
       "confirm": "Archiver"
     },
     "ledger": {
-      "title": "Registre annuel",
+      "title": "Carnet de comptes annuel",
       "year": "Année",
       "empty": "Aucune période archivée pour l’instant. Chaque période est archivée automatiquement une fois terminée (à partir du 10 de chaque mois), ou touchez « Archiver cette période » pour le faire maintenant.",
-      "yearBook": "Registre {{year}}",
+      "yearBook": "Carnet de comptes {{year}}",
       "yearSummary": "{{periods}} période(s) ·",
       "range": "{{start}} – {{end}}",
       "restore": "Restaurer dans la liste",
@@ -496,7 +520,7 @@
       "preview": "Cette période : {{start}} – {{end}}",
       "hint": "Par défaut le 10 (jusqu’au 9 du mois suivant). Choisissez le 1 pour des mois civils. Du 29 au 31, les mois qui n’ont pas ce jour commencent leur dernier jour : chaque jour appartient à une seule période.",
       "edit": "Modifier le jour de clôture mensuel",
-      "settingsHelp": "Alignez-vous sur votre jour de paie ou la clôture de votre carte pour choisir le jour où commence chaque période du registre. Après un changement, les totaux de la période et les futurs archivages utilisent la nouvelle date ; les entrées déjà archivées ne changent pas."
+      "settingsHelp": "Alignez-vous sur votre jour de paie ou la clôture de votre carte pour choisir le jour où commence chaque période du carnet de comptes. Après un changement, les totaux de la période et les futurs archivages utilisent la nouvelle date ; les entrées déjà archivées ne changent pas."
     },
     "upcoming": {
       "toggle": "Prévu pour les périodes suivantes : {{count}}",
@@ -525,7 +549,14 @@
       "pending": "À acheter",
       "done": "Acheté",
       "clearCategory": "Effacer le filtre de catégorie",
-      "emptyFiltered": "Aucun élément ne correspond au filtre actuel"
+      "emptyFiltered": "Aucun élément ne correspond au filtre actuel",
+      "payment": "Paiement",
+      "paymentAll": "Tous",
+      "noLarge": "Sans gros montants ({{amount}} et +)",
+      "noLargeHint": "Exclut de la liste et du total filtré les dépenses de {{amount}} ou plus",
+      "noFixed": "Sans dépenses fixes",
+      "filteredTotal": "Total filtré",
+      "owedOnly": "À récupérer ({{count}})"
     },
     "addMode": {
       "label": "Mode d’ajout",
@@ -603,6 +634,45 @@
       "label": "Rechercher dans la période",
       "placeholder": "Article, magasin, note…",
       "clear": "Effacer la recherche"
+    },
+    "owed": {
+      "field": "Avancé pour",
+      "placeholder": "ex. : Hui",
+      "hint": "Indiquez un nom : la liste affiche « À récupérer ». Touchez-le une fois remboursé pour le marquer réglé.",
+      "settledCheckbox": "Remboursé (réglé)",
+      "forWhom": "Pour : {{who}}",
+      "pending": "À récupérer · {{who}}",
+      "settled": "Réglé · {{who}}",
+      "markSettled": "Marquer l’achat de {{who}} comme réglé",
+      "markPending": "Remettre l’achat de {{who}} à récupérer"
+    },
+    "copy": {
+      "button": "Copier à aujourd’hui",
+      "done": "« {{title}} » copié à aujourd’hui"
+    },
+    "source": {
+      "fromRecurring": "Cette ligne vient de la dépense fixe « {{name}} ». Modifier le montant ici peut aussi mettre à jour la dépense fixe ; le jour de prélèvement se modifie dans la dépense fixe.",
+      "syncRecurring": "Mettre aussi à jour le montant de la dépense fixe ({{from}} → {{to}})",
+      "syncRecurringLater": "Mettre aussi à jour la dépense fixe et les échéances suivantes non payées ({{n}}) : {{from}} → {{to}}",
+      "recurringSynced": "Montant de la dépense fixe « {{name}} » mis à jour : {{amount}}",
+      "fromSubscription": "Cette ligne vient de l’abonnement « {{name}} ». Modifier le montant ici peut aussi mettre à jour l’abonnement ; le jour de prélèvement se modifie dans Abonnements.",
+      "syncSubscription": "Mettre aussi à jour le montant de l’abonnement ({{from}} → {{to}})",
+      "subscriptionSynced": "Montant de l’abonnement « {{name}} » mis à jour : {{amount}}",
+      "editRecurring": "Modifier la dépense fixe",
+      "editSubscription": "Aller aux abonnements"
+    },
+    "carried": {
+      "title": "En attente des périodes précédentes ({{count}})",
+      "hint": "Pas encore acheté, ou avance non remboursée. Cochez, soldez ou supprimez pour le retirer d’ici. Non compté dans le budget de la période."
+    },
+    "seen": {
+      "here": "Vous étiez ici",
+      "at": "Vu : n° {{n}}",
+      "position": "{{n}} sur {{total}}",
+      "prev": "Précédent",
+      "next": "Suivant",
+      "savePrev": "Enregistrer et revenir",
+      "saveNext": "Enregistrer et continuer"
     }
   },
   "settings": {
@@ -615,7 +685,7 @@
     "exportIcs": "Exporter le calendrier (.ics)",
     "import": "Importer un JSON",
     "importOk": "Données importées",
-    "importFail": "Échec de l’importation, rien n’a été modifié : {{msg}}",
+    "importFail": "Échec de l'importation, rien n'a été modifié. Ce fichier est illisible. Choisissez un fichier JSON exporté depuis ACACIA.",
     "importConfirm": "L’importation remplace toutes vos données actuelles. Continuer ?",
     "fontSize": {
       "title": "Taille du texte",
@@ -654,6 +724,7 @@
     "importIcs": "Importer un calendrier (.ics)",
     "importIcsOk": "{{count}} événements importés",
     "importIcsEmpty": "Aucun événement importable trouvé dans ce fichier .ics",
+    "importIcsFail": "Échec de l'importation, aucun événement n'a été modifié. Ce n'est pas un fichier de calendrier. Choisissez un fichier .ics.",
     "csv": {
       "period": "Période",
       "current": "Liste actuelle",
@@ -767,6 +838,24 @@
     "convert": {
       "button": "Convertir en tâche",
       "done": "« {{title}} » converti en tâche sans date"
+    },
+    "series": {
+      "until": "Répéter jusqu’au (facultatif)",
+      "ask": "Cet événement se répète. Que modifier ?",
+      "keepPast": "Avec « Seulement » ou « Celui-ci et les suivants », l’historique reste inchangé.",
+      "scope": {
+        "one": "Seulement le {{date}}",
+        "following": "Celui-ci et les suivants",
+        "all": "Toute la série, passé compris"
+      },
+      "back": "Revenir à la modification",
+      "done": {
+        "one": "Seul cet événement « {{title}} » a été modifié",
+        "following": "« {{title}} » modifié à partir de cette date. L’historique est conservé",
+        "all": "Toute la série « {{title}} » a été modifiée"
+      },
+      "end": "Ne plus répéter à partir d’ici",
+      "ended": "« {{title}} » ne se répète plus à partir d’ici. L’historique est conservé"
     }
   },
   "icons": {
@@ -821,7 +910,8 @@
       "places": "Lieux",
       "subscriptions": "Abonnements",
       "inventory": "Fournitures",
-      "recurring": "Frais fixes"
+      "recurring": "Frais fixes",
+      "diary": "Notes"
     },
     "badge": {
       "events": "Événement",
@@ -830,7 +920,8 @@
       "places": "Lieu",
       "subscriptions": "Abonnement",
       "inventory": "Fourniture",
-      "recurring": "Frais fixe"
+      "recurring": "Frais fixe",
+      "diary": "Note"
     },
     "field": {
       "title": "Nom",
@@ -842,7 +933,8 @@
       "plan": "Formule",
       "payment": "Paiement",
       "detail": "Détails",
-      "invoice": "N° de facture"
+      "invoice": "N° de facture",
+      "diary": "Texte"
     },
     "create": {
       "heading": "Ajout rapide",
@@ -1138,10 +1230,12 @@
     "paymentSuggest": "Carte bancaire|Apple Pay|Google Pay|PayPal|Virement bancaire",
     "recordExpense": "Noter la dépense",
     "recordedBadge": "Enregistré",
-    "recordedToast": "« {{name}} » ajouté au livre de comptes ({{date}})",
+    "recordedToast": "« {{name}} » ajouté au carnet de comptes ({{date}})",
+    "unrecord": "Retirer « {{name}} » du carnet de comptes",
+    "unrecordedToast": "« {{name}} » retiré du carnet de comptes ({{date}})",
     "missed": {
       "title": "Échéances récentes non notées ({{count}})",
-      "hint": "Abonnements débités récemment pendant votre absence — ajoutez-les en un clic au livre de comptes correspondant.",
+      "hint": "Abonnements débités récemment pendant votre absence — ajoutez-les en un clic au carnet de comptes correspondant.",
       "logBtn": "Rattraper"
     }
   },
@@ -1226,7 +1320,8 @@
       "stockAdded": "Stock de {{name}} +{{count}} ({{stock}} {{unit}} au total)",
       "stockSame": "Stock de {{name}} inchangé : {{stock}} {{unit}}",
       "replacedOpened": "Remplacement noté et date d’ouverture mise à jour : « {{name}} »",
-      "keepOpened": "Garder la date d’ouverture"
+      "keepOpened": "Garder la date d’ouverture",
+      "usedOne": "stock −1 (reste {{stock}} {{unit}})"
     },
     "cat": {
       "personal": "Hygiène personnelle",
@@ -1291,6 +1386,12 @@
     "navBadgeDetail": "{{count}} articles à surveiller : {{low}} bientôt épuisé(s), {{due}} bientôt périmé(s) ou à remplacer",
     "row": {
       "low": "Sous le stock de sécurité · Racheter {{count}} {{unit}}"
+    },
+    "newExpiry": {
+      "label": "Nouvelle date de péremption",
+      "hint": "S’il en reste d’anciens, indiquez la date la plus proche.",
+      "save": "Enregistrer la date",
+      "skip": "Ignorer"
     }
   },
   "licenses": {
@@ -1368,7 +1469,9 @@
     "imported": "{{count}} frais fixe(s) ajouté(s)",
     "importedLater": "{{count}} frais fixe(s) ajouté(s) ({{later}} pour des périodes suivantes, qui apparaîtront automatiquement dans la liste au début de celles-ci)",
     "add": "+ Nouveau frais fixe",
+    "addShort": "Frais fixe",
     "manageButton": "Gérer les frais fixes",
+    "manageShort": "Gérer",
     "edit": "Modifier",
     "editNamed": "Modifier « {{name}} »",
     "finished": "Éléments terminés ({{count}})",
@@ -1502,7 +1605,8 @@
     "restoreConfirm": "Restaurer vos données à partir de la sauvegarde du {{time}} ?\nVos données actuelles seront d’abord enregistrées dans un instantané « Avant restauration », pour pouvoir revenir en arrière.",
     "restored": "Sauvegarde du {{time}} restaurée",
     "countsSep": " · ",
-    "countsMore": "Lieux {{places}} · Rappels {{reminders}} · Dépenses fixes {{recurring}}"
+    "countsMore": "Lieux {{places}} · Rappels {{reminders}} · Dépenses fixes {{recurring}}",
+    "countsDiary": "Notes {{diary}}"
   },
   "deleteData": {
     "title": "Supprimer toutes les données",
@@ -1516,6 +1620,40 @@
     "done": "Toutes les données de cet appareil ont été supprimées",
     "doneCloud": "Toutes les données ACACIA de cet appareil et de Google Drive ont été supprimées, et vous avez été déconnecté",
     "fail": "Échec de la suppression, vos données n’ont pas été modifiées. Vérifiez votre connexion et réessayez."
+  },
+  "welcome": {
+    "title": "Le quotidien, réuni au même endroit",
+    "lead": "Vos rendez-vous, ce que vous ferez plus tard, vos dépenses et ce qui va manquer à la maison : tout est visible dès l'ouverture.",
+    "tabs": "Découvrir l'intérieur",
+    "sample": "Exemple",
+    "next": "Suivant",
+    "nextNote": "Vous lirez ensuite la politique de confidentialité. Une fois acceptée, vous pouvez commencer.",
+    "points": {
+      "noSignup": "Sans inscription",
+      "local": "Données sur votre appareil",
+      "noAds": "Sans publicité"
+    },
+    "captions": {
+      "today": "Le programme du jour et le temps libre restant, en un coup d'œil.",
+      "calendar": "Tout le mois. Touchez un jour pour voir son programme.",
+      "tasks": "Notez ce qui peut attendre et faites-le quand vous avez le temps.",
+      "shopping": "Vos achats et le total du mois, notés en un instant."
+    },
+    "demo": {
+      "meeting": "Réunion de groupe",
+      "dinner": "Dîner avec maman",
+      "dentist": "Dentiste",
+      "bill": "Payer le téléphone",
+      "photos": "Trier les photos",
+      "sweater": "Déposer le pull au pressing",
+      "soup": "Apprendre une soupe",
+      "lunch": "Déjeuner",
+      "metro": "Métro",
+      "tissue": "Mouchoirs",
+      "coffee": "Café",
+      "spent": "Dépenses de la période",
+      "free": "9 heures libres"
+    }
   },
   "consent": {
     "language": "Langue",
@@ -1555,6 +1693,7 @@
   },
   "holidays": {
     "open": "Jours fériés",
+    "openShort": "Fériés",
     "title": "Importer les jours fériés",
     "intro": "Choisissez un pays et des années pour ajouter ses jours fériés à votre calendrier. Les données sont intégrées à l’application : l’importation ne se connecte à aucun autre service et n’utilise pas votre position. Le pays par défaut est seulement déduit du fuseau horaire et de la langue de votre navigateur.",
     "country": "Pays / région",
@@ -1649,6 +1788,7 @@
   },
   "trash": {
     "open": "Supprimés récemment",
+    "openShort": "Supprimés",
     "title": "Supprimés récemment",
     "intro": "Les événements supprimés restent ici pendant 30 jours, puis sont supprimés définitivement. Les restaurer les remet dans votre calendrier.",
     "empty": "Aucun événement supprimé récemment",
@@ -1679,6 +1819,7 @@
   "invoice": {
     "title": "Importer des e-factures",
     "open": "Importer des e-factures",
+    "openShort": "E-factures",
     "settingsButton": "Importer un CSV d'e-factures taïwanaises",
     "privacy": "Les CSV d'e-factures sont lus uniquement sur cet appareil, sans envoi. Les codes de support et numéros fiscaux des vendeurs ne sont pas enregistrés.",
     "pick": "Choisir des fichiers CSV (plusieurs possibles)",
@@ -1778,6 +1919,8 @@
     "restockOnly": "Stocker seul",
     "skip": "Passer",
     "recordedBadge": "Noté",
-    "keptInLedgerHint": "La dépense notée reste dans le budget"
+    "keptInLedgerHint": "La dépense notée reste dans le carnet de comptes",
+    "movedToday": "« {{title}} » est maintenant daté d’aujourd’hui",
+    "keepDate": "Remettre au {{date}}"
   }
 }

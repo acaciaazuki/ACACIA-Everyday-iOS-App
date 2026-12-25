@@ -133,6 +133,7 @@
   "calendar": {
     "title": "カレンダー",
     "batch": "まとめて追加",
+    "batchShort": "まとめて追加",
     "add": "＋ 予定を追加",
     "prev": "前の月",
     "next": "次の月",
@@ -162,9 +163,9 @@
     "shopping": {
       "tag": "買い物",
       "linkedTitle": "買い物の記録（連動）",
-      "readOnlyHint": "この予定は「買い物リスト＆家計簿」から自動で同期されています。カレンダーでは閲覧のみです。時間・金額・名前の変更や削除は買い物リストで行うと、カレンダーにも自動で反映されます。",
+      "readOnlyHint": "この予定は「家計簿」から自動で同期されています。カレンダーでは閲覧のみです。時間・金額・名前の変更や削除は家計簿で行うと、カレンダーにも自動で反映されます。",
       "archivedHint": "この記録は年間家計簿に保存済みのため、カレンダーでは閲覧のみです。変更するには家計簿で記録リストに戻してください。",
-      "goEdit": "買い物リストで編集",
+      "goEdit": "家計簿で編集",
       "goView": "家計簿で見る",
       "close": "閉じる",
       "allDay": "終日",
@@ -176,6 +177,7 @@
     "openDay": "{{date}} の予定を見る",
     "manage": {
       "start": "まとめて管理",
+      "startShort": "まとめて管理",
       "done": "完了",
       "hint": "予定や日付の横のチェックボックスで選択します。買い物の連携と祝日は選択できません。",
       "bar": "まとめて操作",
@@ -212,6 +214,21 @@
     "drag": {
       "moved": "「{{title}}」を {{date}} に移動しました",
       "undone": "元の日付に戻しました"
+    },
+    "taskDone": "完了",
+    "dayTotal": "この日の支出合計",
+    "extra": {
+      "charge": "引き落とし {{amount}}",
+      "chargeOnly": "引き落とし日",
+      "expiry": "期限日",
+      "pao": "開封後の期限",
+      "replace": "交換日"
+    },
+    "diary": {
+      "title": "ひとこと日記",
+      "placeholder": "この日はどんな日でしたか？",
+      "hint": "入力をやめると自動で保存されます",
+      "has": "日記あり"
     }
   },
   "places": {
@@ -328,6 +345,12 @@
     "add": "＋ タスクを追加",
     "empty": "今日はまだゆったり。思いついたら、いつでも書き留めればだいじょうぶ。",
     "pending": "未完了",
+    "group": {
+      "earlier": "数日前",
+      "today": "今日",
+      "later": "これから",
+      "anytime": "期限なし"
+    },
     "form": {
       "newTitle": "タスクを追加",
       "editTitle": "タスクを編集",
@@ -425,13 +448,14 @@
     }
   },
   "shopping": {
-    "title": "買い物リスト & 家計簿",
+    "title": "家計簿",
     "list": "記録一覧",
     "count": "{{count}} 件",
     "add": "＋ 記録を追加",
     "empty": "記録はまだありません",
     "period": "今期の支出（{{start}} – {{end}}）",
     "budget": "予算の {{percent}}%",
+    "budgetOver": "{{amount}} 超過",
     "budgetDefaultHint": "現在はデフォルト予算 {{amount}} で計算しています。横のアイコンから自分の予算に変更できます。",
     "byCategory": "カテゴリ別小計",
     "noStore": "店舗未指定",
@@ -470,14 +494,14 @@
       "button": "今期をアーカイブ",
       "nothing": "アーカイブできる記録がありません",
       "confirmTitle": "今期の記録をアーカイブ",
-      "confirmText": "今期（{{start}} – {{end}}）の{{count}}件を{{year}}年の記録帳に移し、記録リストを新しく始めます。あとで記録帳から元に戻せます。",
+      "confirmText": "今期（{{start}} – {{end}}）の{{count}}件を{{year}}年の家計簿に移し、記録リストを新しく始めます。あとで家計簿から元に戻せます。",
       "confirm": "アーカイブ"
     },
     "ledger": {
-      "title": "年間記録帳",
+      "title": "年間家計簿",
       "year": "年",
       "empty": "アーカイブされた期間はまだありません。各期の終了後（毎月10日以降）に自動で収められます。「今期をアーカイブ」で手動でも保存できます。",
-      "yearBook": "{{year}}年の記録帳",
+      "yearBook": "{{year}}年の家計簿",
       "yearSummary": "全{{periods}}期 ·",
       "range": "{{start}} – {{end}}",
       "restore": "記録リストに戻す",
@@ -525,7 +549,14 @@
       "pending": "未購入",
       "done": "購入済み",
       "clearCategory": "カテゴリ絞り込みを解除",
-      "emptyFiltered": "現在の条件に一致する項目はありません"
+      "emptyFiltered": "現在の条件に一致する項目はありません",
+      "payment": "支払方法",
+      "paymentAll": "すべて",
+      "noLarge": "高額を除く（{{amount}} 以上）",
+      "noLargeHint": "1件 {{amount}} 以上の支出をリストと絞り込み合計から除きます",
+      "noFixed": "固定費を除く",
+      "filteredTotal": "絞り込み合計",
+      "owedOnly": "未精算 {{count}} 件"
     },
     "addMode": {
       "label": "追加方法",
@@ -603,6 +634,45 @@
       "label": "今期の記録を検索",
       "placeholder": "品名・お店・メモ…",
       "clear": "検索をクリア"
+    },
+    "owed": {
+      "field": "誰の立て替え・代理購入",
+      "placeholder": "例：小惠さん",
+      "hint": "相手を入力すると、リストに「未精算」と表示されます。受け取ったらタップで「精算済み」に。",
+      "settledCheckbox": "受け取り済み（精算済み）",
+      "forWhom": "立替：{{who}}",
+      "pending": "未精算 · {{who}}",
+      "settled": "精算済み · {{who}}",
+      "markSettled": "{{who}} の分を精算済みにする",
+      "markPending": "{{who}} の分を未精算に戻す"
+    },
+    "copy": {
+      "button": "今日にコピー",
+      "done": "「{{title}}」を今日の分としてコピーしました"
+    },
+    "source": {
+      "fromRecurring": "固定費「{{name}}」から追加された記録です。ここで金額を変えると固定費にも反映できます。引き落とし日は固定費で変更してください。",
+      "syncRecurring": "固定費の金額も更新する（{{from}} → {{to}}）",
+      "syncRecurringLater": "固定費と今後の未払い {{n}} 回分の金額も更新する（{{from}} → {{to}}）",
+      "recurringSynced": "固定費「{{name}}」の金額を {{amount}} に更新しました",
+      "fromSubscription": "サブスク「{{name}}」から記録されたものです。ここで金額を変えるとサブスクにも反映できます。引き落とし日はサブスク更新で変更してください。",
+      "syncSubscription": "サブスクの金額も更新する（{{from}} → {{to}}）",
+      "subscriptionSynced": "サブスク「{{name}}」の金額を {{amount}} に更新しました",
+      "editRecurring": "固定費を編集",
+      "editSubscription": "サブスク更新へ"
+    },
+    "carried": {
+      "title": "前の期間から未処理（{{count}}件）",
+      "hint": "まだ買っていないもの、または立て替えがまだ戻っていないものです。チェック・精算・削除するとここから消えます。今期の予算には含まれません。"
+    },
+    "seen": {
+      "here": "さっき見たところ",
+      "at": "{{n}} 件目まで見ました",
+      "position": "{{total}} 件中 {{n}} 件目",
+      "prev": "前の記録",
+      "next": "次の記録",
+      "savePrev": "保存して前へ",
+      "saveNext": "保存して次へ"
     }
   },
   "settings": {
@@ -615,7 +685,7 @@
     "exportIcs": "カレンダーを書き出す（.ics）",
     "import": "JSON を読み込む",
     "importOk": "データを読み込みました",
-    "importFail": "読み込みに失敗しました。データは変更されていません：{{msg}}",
+    "importFail": "読み込みに失敗しました。データは変更されていません。このファイルの内容を読み取れないため、以前 ACACIA から書き出した JSON ファイルを選んでください。",
     "importConfirm": "読み込むと現在のデータがすべて置き換えられます。よろしいですか？",
     "fontSize": {
       "title": "文字サイズ",
@@ -654,6 +724,7 @@
     "importIcs": "カレンダーを読み込む（.ics）",
     "importIcsOk": "{{count}} 件の予定を読み込みました",
     "importIcsEmpty": "この .ics ファイルには読み込める予定がありません",
+    "importIcsFail": "読み込みに失敗しました。予定は変更されていません。カレンダーのファイルではないようです。拡張子が .ics のファイルを選んでください。",
     "csv": {
       "period": "期間",
       "current": "現在のリスト",
@@ -767,6 +838,24 @@
     "convert": {
       "button": "「あとでやる」に変換",
       "done": "「{{title}}」を期限なしの「あとでやる」に変換しました"
+    },
+    "series": {
+      "until": "繰り返しの終了日（任意）",
+      "ask": "繰り返しの予定です。どこまで変更しますか？",
+      "keepPast": "「この回だけ」か「この回以降」なら、過去の記録はそのまま残ります。",
+      "scope": {
+        "one": "{{date}} の回だけ",
+        "following": "この回以降",
+        "all": "すべて（過去も含む）"
+      },
+      "back": "編集に戻る",
+      "done": {
+        "one": "「{{title}}」のこの回だけを変更しました",
+        "following": "「{{title}}」のこの回以降を変更しました。過去の記録は残っています",
+        "all": "「{{title}}」のすべての回を変更しました"
+      },
+      "end": "この回から繰り返さない",
+      "ended": "「{{title}}」はこの回から繰り返しません。過去の記録は残っています"
     }
   },
   "icons": {
@@ -821,7 +910,8 @@
       "places": "お気に入りの場所",
       "subscriptions": "サブスク",
       "inventory": "ストック",
-      "recurring": "固定費"
+      "recurring": "固定費",
+      "diary": "日記"
     },
     "badge": {
       "events": "予定",
@@ -830,7 +920,8 @@
       "places": "場所",
       "subscriptions": "サブスク",
       "inventory": "ストック",
-      "recurring": "固定費"
+      "recurring": "固定費",
+      "diary": "日記"
     },
     "field": {
       "title": "名前",
@@ -842,7 +933,8 @@
       "plan": "プラン",
       "payment": "支払い方法",
       "detail": "詳細",
-      "invoice": "インボイス番号"
+      "invoice": "インボイス番号",
+      "diary": "内容"
     },
     "create": {
       "heading": "クイック追加",
@@ -1139,6 +1231,8 @@
     "recordExpense": "家計簿に記録",
     "recordedBadge": "記録済み",
     "recordedToast": "「{{name}}」を家計簿に記録しました（{{date}}）",
+    "unrecord": "「{{name}}」の記録を取り消す",
+    "unrecordedToast": "「{{name}}」の記録を取り消しました（{{date}}）",
     "missed": {
       "title": "最近の引き落とし・未記録（{{count}}）",
       "hint": "アプリを開いていなかった期間に引き落とし日を過ぎたサブスクを、ワンタップで該当期間の家計簿に記録できます。",
@@ -1226,7 +1320,8 @@
       "stockAdded": "{{name}}の在庫 +{{count}}（合計 {{stock}} {{unit}}）",
       "stockSame": "{{name}}の在庫は {{stock}} {{unit}} のままです",
       "replacedOpened": "交換を記録し、開封日も更新しました：「{{name}}」",
-      "keepOpened": "元の開封日に戻す"
+      "keepOpened": "元の開封日に戻す",
+      "usedOne": "在庫 −1（残り {{stock}} {{unit}}）"
     },
     "cat": {
       "personal": "パーソナルケア",
@@ -1291,6 +1386,12 @@
     "navBadgeDetail": "確認が必要な用品 {{count}} 件：在庫不足 {{low}} 件、期限間近・交換時期 {{due}} 件",
     "row": {
       "low": "安全在庫を下回っています · {{count}} {{unit}} の補充がおすすめ"
+    },
+    "newExpiry": {
+      "label": "新しい期限",
+      "hint": "古いものが残っている場合は、早いほうの期限を入力してください。",
+      "save": "期限を保存",
+      "skip": "入力しない"
     }
   },
   "licenses": {
@@ -1368,7 +1469,9 @@
     "imported": "固定費を {{count}} 件追加しました",
     "importedLater": "固定費を {{count}} 件追加しました（うち {{later}} 件は今後の期間の分で、その期になると自動で記帳リストに表示されます）",
     "add": "＋ 固定費を追加",
+    "addShort": "固定費を追加",
     "manageButton": "固定費を管理",
+    "manageShort": "固定費を管理",
     "edit": "編集",
     "editNamed": "「{{name}}」を編集",
     "finished": "完了した項目（{{count}}）",
@@ -1502,7 +1605,8 @@
     "restoreConfirm": "{{time}} のバックアップに復元しますか？\n現在のデータは先に「復元前」スナップショットとして保存されるので、あとで戻せます。",
     "restored": "{{time}} のバックアップに復元しました",
     "countsSep": "・",
-    "countsMore": "スポット {{places}}・リマインダー {{reminders}}・固定費 {{recurring}}"
+    "countsMore": "スポット {{places}}・リマインダー {{reminders}}・固定費 {{recurring}}",
+    "countsDiary": "日記 {{diary}}"
   },
   "deleteData": {
     "title": "すべてのデータを削除",
@@ -1516,6 +1620,40 @@
     "done": "この端末のデータをすべて削除しました",
     "doneCloud": "この端末と Google ドライブ上の ACACIA のデータをすべて削除し、ログアウトしました",
     "fail": "削除に失敗しました。データは変更されていません。ネットワーク接続を確認してもう一度お試しください。"
+  },
+  "welcome": {
+    "title": "毎日のことを、ひとつの場所に",
+    "lead": "予定、ゆっくりやりたいこと、使ったお金、切れそうな日用品。開けばすぐに見えます。",
+    "tabs": "中の画面を見てみる",
+    "sample": "サンプル画面",
+    "next": "次へ",
+    "nextNote": "次の画面でプライバシーポリシーを確認し、同意すると使い始められます。",
+    "points": {
+      "noSignup": "登録は不要",
+      "local": "データは端末に保存",
+      "noAds": "広告なし"
+    },
+    "captions": {
+      "today": "今日の予定と空き時間がひと目でわかります。",
+      "calendar": "ひと月の予定。日付を押すとその日の内容が見られます。",
+      "tasks": "急がないことはメモしておいて、時間のあるときに。",
+      "shopping": "買ったものと今月の支出を、さっと記録。"
+    },
+    "demo": {
+      "meeting": "グループの打ち合わせ",
+      "dinner": "母と夕食",
+      "dentist": "歯医者",
+      "bill": "電話代を払う",
+      "photos": "写真の整理",
+      "sweater": "セーターを洗濯に出す",
+      "soup": "新しいスープを覚える",
+      "lunch": "昼ごはん",
+      "metro": "電車",
+      "tissue": "ティッシュ",
+      "coffee": "コーヒー",
+      "spent": "今期の支出",
+      "free": "空き時間 9 時間"
+    }
   },
   "consent": {
     "language": "言語",
@@ -1555,6 +1693,7 @@
   },
   "holidays": {
     "open": "祝日",
+    "openShort": "祝日",
     "title": "祝日をインポート",
     "intro": "国と年を選んで、祝日をカレンダーに追加します。祝日データはアプリに内蔵されているため、インポート時に外部サービスへ接続したり、位置情報を使ったりすることはありません。初期の国はブラウザのタイムゾーンと言語から推定するだけです。",
     "country": "国・地域",
@@ -1649,6 +1788,7 @@
   },
   "trash": {
     "open": "最近削除した項目",
+    "openShort": "最近削除",
     "title": "最近削除した項目",
     "intro": "削除した予定はここに 30 日間保存され、その後自動的に完全に削除されます。復元するとカレンダーに戻ります。",
     "empty": "最近削除した予定はありません",
@@ -1679,6 +1819,7 @@
   "invoice": {
     "title": "電子発票を取り込む",
     "open": "電子発票を取り込む",
+    "openShort": "電子発票",
     "settingsButton": "台湾財政部の電子発票 CSV を取り込む",
     "privacy": "電子発票 CSV はこの端末内だけで解析し、送信しません。キャリア番号や店舗の統一番号も保存しません。",
     "pick": "CSV ファイルを選ぶ（複数可）",
@@ -1778,6 +1919,8 @@
     "restockOnly": "在庫のみ補充",
     "skip": "スキップ",
     "recordedBadge": "記録済み",
-    "keptInLedgerHint": "記録済みの支出は家計簿に残ります"
+    "keptInLedgerHint": "記録済みの支出は家計簿に残ります",
+    "movedToday": "「{{title}}」の日付を今日に変更しました",
+    "keepDate": "{{date}} に戻す"
   }
 }

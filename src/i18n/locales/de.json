@@ -133,6 +133,7 @@
   "calendar": {
     "title": "Kalender",
     "batch": "Mehrere hinzufügen",
+    "batchShort": "Mehrere",
     "add": "+ Neuer Termin",
     "prev": "Vorheriger Monat",
     "next": "Nächster Monat",
@@ -162,9 +163,9 @@
     "shopping": {
       "tag": "Einkauf",
       "linkedTitle": "Verknüpfter Einkaufseintrag",
-      "readOnlyHint": "Dieser Eintrag wird aus „Einkäufe & Haushaltsbuch“ synchronisiert und ist im Kalender nur lesbar. Ändere Zeit, Betrag oder Namen oder lösche ihn in der Einkaufsliste – der Kalender wird automatisch aktualisiert.",
+      "readOnlyHint": "Dieser Eintrag wird aus dem Haushaltsbuch synchronisiert und ist im Kalender nur lesbar. Ändere Zeit, Betrag oder Namen oder lösche ihn im Haushaltsbuch – der Kalender wird automatisch aktualisiert.",
       "archivedHint": "Dieser Eintrag liegt im Jahreshaushaltsbuch und ist im Kalender nur lesbar. Um ihn zu ändern, stelle ihn zuerst aus dem Haushaltsbuch in die Liste wieder her.",
-      "goEdit": "In Einkaufsliste bearbeiten",
+      "goEdit": "Im Haushaltsbuch bearbeiten",
       "goView": "Im Haushaltsbuch ansehen",
       "close": "Schließen",
       "allDay": "Ganztägig",
@@ -176,6 +177,7 @@
     "openDay": "{{date}}: diesen Tag ansehen",
     "manage": {
       "start": "Verwalten",
+      "startShort": "Verwalten",
       "done": "Fertig",
       "hint": "Wähle über die Kästchen neben Terminen oder Tagen aus. Einkaufseinträge und Feiertage können nicht ausgewählt werden.",
       "bar": "Sammelaktionen",
@@ -212,6 +214,21 @@
     "drag": {
       "moved": "„{{title}}“ auf {{date}} verschoben",
       "undone": "Zurück auf das ursprüngliche Datum verschoben"
+    },
+    "taskDone": "Erledigt",
+    "dayTotal": "Ausgaben an diesem Tag",
+    "extra": {
+      "charge": "Abbuchung {{amount}}",
+      "chargeOnly": "Abbuchungstag",
+      "expiry": "Läuft ab",
+      "pao": "Nach Öffnung fällig",
+      "replace": "Austauschen"
+    },
+    "diary": {
+      "title": "Tagesnotiz",
+      "placeholder": "Was ist an diesem Tag passiert?",
+      "hint": "Wird automatisch gespeichert, sobald du aufhörst zu tippen",
+      "has": "Hat eine Notiz"
     }
   },
   "places": {
@@ -328,6 +345,12 @@
     "add": "+ Neue Aufgabe",
     "empty": "Heute ist noch viel Luft. Schreib einfach auf, was dir in den Sinn kommt.",
     "pending": "Offen",
+    "group": {
+      "earlier": "Frühere Tage",
+      "today": "Heute",
+      "later": "Später",
+      "anytime": "Ohne Datum"
+    },
     "form": {
       "newTitle": "Neue Aufgabe",
       "editTitle": "Aufgabe bearbeiten",
@@ -425,13 +448,14 @@
     }
   },
   "shopping": {
-    "title": "Einkäufe & Budget",
+    "title": "Haushaltsbuch",
     "list": "Einträge",
     "count": "Einträge: {{count}}",
     "add": "+ Neuer Eintrag",
     "empty": "Noch keine Einträge",
     "period": "Dieser Zeitraum ({{start}} – {{end}})",
     "budget": "{{percent}} % des Budgets",
+    "budgetOver": "{{amount}} über dem Budget",
     "budgetDefaultHint": "Berechnet mit dem Standardbudget von {{amount}}. Tippe auf das Symbol daneben, um dein eigenes festzulegen.",
     "byCategory": "Nach Kategorie",
     "noStore": "Kein Geschäft",
@@ -525,7 +549,14 @@
       "pending": "Offen",
       "done": "Gekauft",
       "clearCategory": "Kategoriefilter löschen",
-      "emptyFiltered": "Keine Einträge entsprechen dem aktuellen Filter"
+      "emptyFiltered": "Keine Einträge entsprechen dem aktuellen Filter",
+      "payment": "Zahlungsart",
+      "paymentAll": "Alle",
+      "noLarge": "Ohne große Beträge (ab {{amount}})",
+      "noLargeHint": "Einzelausgaben ab {{amount}} werden in Liste und gefilterter Summe ausgeblendet",
+      "noFixed": "Ohne Fixkosten",
+      "filteredTotal": "Gefilterte Summe",
+      "owedOnly": "Offen ({{count}})"
     },
     "addMode": {
       "label": "Art des Hinzufügens",
@@ -603,6 +634,45 @@
       "label": "Diesen Zeitraum durchsuchen",
       "placeholder": "Artikel, Geschäft, Notiz…",
       "clear": "Suche löschen"
+    },
+    "owed": {
+      "field": "Ausgelegt für",
+      "placeholder": "z. B. Hui",
+      "hint": "Mit Namen erscheint in der Liste „Offen“. Nach der Rückzahlung antippen, dann steht dort „Beglichen“.",
+      "settledCheckbox": "Zurückbekommen (beglichen)",
+      "forWhom": "Für: {{who}}",
+      "pending": "Offen · {{who}}",
+      "settled": "Beglichen · {{who}}",
+      "markSettled": "Posten von {{who}} als beglichen markieren",
+      "markPending": "Posten von {{who}} wieder auf offen setzen"
+    },
+    "copy": {
+      "button": "Auf heute kopieren",
+      "done": "„{{title}}“ auf heute kopiert"
+    },
+    "source": {
+      "fromRecurring": "Dieser Posten stammt aus der Fixausgabe „{{name}}“. Wird der Betrag hier geändert, kann die Fixausgabe mit aktualisiert werden; den Abbuchungstag in der Fixausgabe ändern.",
+      "syncRecurring": "Auch den Betrag der Fixausgabe aktualisieren ({{from}} → {{to}})",
+      "syncRecurringLater": "Auch die Fixausgabe und spätere unbezahlte Posten ({{n}}) aktualisieren: {{from}} → {{to}}",
+      "recurringSynced": "Betrag der Fixausgabe „{{name}}“ auf {{amount}} aktualisiert",
+      "fromSubscription": "Dieser Posten stammt aus dem Abo „{{name}}“. Wird der Betrag hier geändert, kann das Abo mit aktualisiert werden; den Abbuchungstag unter Abos ändern.",
+      "syncSubscription": "Auch den Abo-Betrag aktualisieren ({{from}} → {{to}})",
+      "subscriptionSynced": "Betrag des Abos „{{name}}“ auf {{amount}} aktualisiert",
+      "editRecurring": "Fixausgabe bearbeiten",
+      "editSubscription": "Zu den Abos"
+    },
+    "carried": {
+      "title": "Noch offen von früher ({{count}})",
+      "hint": "Noch nicht gekauft oder ausgelegtes Geld noch nicht zurück. Abhaken, begleichen oder löschen entfernt den Eintrag. Zählt nicht zum Budget dieses Zeitraums."
+    },
+    "seen": {
+      "here": "Zuletzt angesehen",
+      "at": "Zuletzt Nr. {{n}}",
+      "position": "{{n}} von {{total}}",
+      "prev": "Zurück",
+      "next": "Weiter",
+      "savePrev": "Speichern und zurück",
+      "saveNext": "Speichern und weiter"
     }
   },
   "settings": {
@@ -615,7 +685,7 @@
     "exportIcs": "Kalender exportieren (.ics)",
     "import": "JSON importieren",
     "importOk": "Daten importiert",
-    "importFail": "Import fehlgeschlagen, nichts wurde geändert: {{msg}}",
+    "importFail": "Import fehlgeschlagen, nichts wurde geändert. Diese Datei ist nicht lesbar. Wähle eine JSON-Datei, die du aus ACACIA exportiert hast.",
     "importConfirm": "Der Import ersetzt alle deine aktuellen Daten. Fortfahren?",
     "fontSize": {
       "title": "Textgröße",
@@ -654,6 +724,7 @@
     "importIcs": "Kalender importieren (.ics)",
     "importIcsOk": "{{count}} Termine importiert",
     "importIcsEmpty": "Keine importierbaren Termine in dieser .ics-Datei gefunden",
+    "importIcsFail": "Import fehlgeschlagen, keine Termine wurden geändert. Das ist keine Kalenderdatei. Wähle eine Datei mit der Endung .ics.",
     "csv": {
       "period": "Zeitraum",
       "current": "Aktuelle Liste",
@@ -767,6 +838,24 @@
     "convert": {
       "button": "In Aufgabe umwandeln",
       "done": "„{{title}}“ in eine Aufgabe ohne Datum umgewandelt"
+    },
+    "series": {
+      "until": "Wiederholen bis (optional)",
+      "ask": "Dieser Termin wiederholt sich. Was soll geändert werden?",
+      "keepPast": "Bei „Nur“ oder „Ab diesem Termin“ bleiben frühere Einträge erhalten.",
+      "scope": {
+        "one": "Nur {{date}}",
+        "following": "Ab diesem Termin",
+        "all": "Ganze Serie, auch frühere"
+      },
+      "back": "Zurück zum Bearbeiten",
+      "done": {
+        "one": "Nur dieser Termin „{{title}}“ wurde geändert",
+        "following": "„{{title}}“ ab diesem Termin geändert. Frühere Einträge bleiben erhalten",
+        "all": "Die ganze Serie „{{title}}“ wurde geändert"
+      },
+      "end": "Ab hier nicht mehr wiederholen",
+      "ended": "„{{title}}“ wiederholt sich ab hier nicht mehr. Frühere Einträge bleiben erhalten"
     }
   },
   "icons": {
@@ -821,7 +910,8 @@
       "places": "Orte",
       "subscriptions": "Abos",
       "inventory": "Vorräte",
-      "recurring": "Fixkosten"
+      "recurring": "Fixkosten",
+      "diary": "Notizen"
     },
     "badge": {
       "events": "Termin",
@@ -830,7 +920,8 @@
       "places": "Ort",
       "subscriptions": "Abo",
       "inventory": "Vorrat",
-      "recurring": "Fixkosten"
+      "recurring": "Fixkosten",
+      "diary": "Notiz"
     },
     "field": {
       "title": "Name",
@@ -842,7 +933,8 @@
       "plan": "Tarif",
       "payment": "Zahlung",
       "detail": "Details",
-      "invoice": "Rechnungsnr."
+      "invoice": "Rechnungsnr.",
+      "diary": "Text"
     },
     "create": {
       "heading": "Schnell hinzufügen",
@@ -1139,6 +1231,8 @@
     "recordExpense": "Ins Haushaltsbuch",
     "recordedBadge": "Gebucht",
     "recordedToast": "„{{name}}“ ins Haushaltsbuch eingetragen ({{date}})",
+    "unrecord": "„{{name}}“ aus dem Haushaltsbuch entfernen",
+    "unrecordedToast": "„{{name}}“ aus dem Haushaltsbuch entfernt ({{date}})",
     "missed": {
       "title": "Kürzlich abgebucht · noch nicht gebucht ({{count}})",
       "hint": "Abos, deren Zahlungstag in der Zwischenzeit verstrichen ist – mit einem Klick im passenden Zeitraum nachtragen.",
@@ -1226,7 +1320,8 @@
       "stockAdded": "Bestand {{name}} +{{count}} (insgesamt {{stock}} {{unit}})",
       "stockSame": "Bestand {{name}} bleibt bei {{stock}} {{unit}}",
       "replacedOpened": "Wechsel erfasst und Öffnungsdatum aktualisiert: „{{name}}“",
-      "keepOpened": "Altes Öffnungsdatum behalten"
+      "keepOpened": "Altes Öffnungsdatum behalten",
+      "usedOne": "Vorrat −1 (noch {{stock}} {{unit}})"
     },
     "cat": {
       "personal": "Körperpflege",
@@ -1291,6 +1386,12 @@
     "navBadgeDetail": "{{count}} Artikel zu beachten: {{low}} mit geringem Bestand, {{due}} ablaufend oder zu ersetzen",
     "row": {
       "low": "Unter Mindestbestand · {{count}} {{unit}} nachkaufen"
+    },
+    "newExpiry": {
+      "label": "Neues Ablaufdatum",
+      "hint": "Falls noch ältere da sind, gib das frühere Datum ein.",
+      "save": "Datum speichern",
+      "skip": "Überspringen"
     }
   },
   "licenses": {
@@ -1368,7 +1469,9 @@
     "imported": "Fixkosten hinzugefügt: {{count}}",
     "importedLater": "Fixkosten hinzugefügt: {{count}} (davon {{later}} für spätere Zeiträume – sie erscheinen automatisch in der Liste, sobald diese beginnen)",
     "add": "+ Neue Fixkosten",
+    "addShort": "Neue Kosten",
     "manageButton": "Fixkosten verwalten",
+    "manageShort": "Verwalten",
     "edit": "Bearbeiten",
     "editNamed": "„{{name}}“ bearbeiten",
     "finished": "Erledigte Posten ({{count}})",
@@ -1502,7 +1605,8 @@
     "restoreConfirm": "Deine Daten auf das Backup vom {{time}} zurücksetzen?\nDeine aktuellen Daten werden vorher als Snapshot „Vor Wiederherstellung“ gesichert, damit du zurückkehren kannst.",
     "restored": "Backup vom {{time}} wiederhergestellt",
     "countsSep": " · ",
-    "countsMore": "Orte {{places}} · Erinnerungen {{reminders}} · Fixkosten {{recurring}}"
+    "countsMore": "Orte {{places}} · Erinnerungen {{reminders}} · Fixkosten {{recurring}}",
+    "countsDiary": "Notizen {{diary}}"
   },
   "deleteData": {
     "title": "Alle Daten löschen",
@@ -1516,6 +1620,40 @@
     "done": "Alle Daten auf diesem Gerät wurden gelöscht",
     "doneCloud": "Alle ACACIA-Daten auf diesem Gerät und in Google Drive wurden gelöscht und du wurdest abgemeldet",
     "fail": "Löschen fehlgeschlagen, deine Daten wurden nicht geändert. Prüfe deine Verbindung und versuch es erneut."
+  },
+  "welcome": {
+    "title": "Dein Alltag an einem Ort",
+    "lead": "Termine, Dinge für später, Ausgaben und was zu Hause bald ausgeht: Du siehst alles, sobald du öffnest.",
+    "tabs": "So sieht es innen aus",
+    "sample": "Beispiel",
+    "next": "Weiter",
+    "nextNote": "Als Nächstes liest du die Datenschutzerklärung. Nach deiner Zustimmung kannst du loslegen.",
+    "points": {
+      "noSignup": "Ohne Registrierung",
+      "local": "Daten auf deinem Gerät",
+      "noAds": "Keine Werbung"
+    },
+    "captions": {
+      "today": "Was heute ansteht und wie viel Zeit frei ist, auf einen Blick.",
+      "calendar": "Der ganze Monat. Tippe auf einen Tag, um ihn zu sehen.",
+      "tasks": "Notiere, was warten kann, und erledige es, wenn du Zeit hast.",
+      "shopping": "Einkäufe und Monatsausgaben schnell notiert."
+    },
+    "demo": {
+      "meeting": "Gruppentreffen",
+      "dinner": "Essen mit Mama",
+      "dentist": "Zahnarzt",
+      "bill": "Telefonrechnung zahlen",
+      "photos": "Fotos sortieren",
+      "sweater": "Pullover in die Reinigung",
+      "soup": "Neue Suppe lernen",
+      "lunch": "Mittagessen",
+      "metro": "U-Bahn",
+      "tissue": "Taschentücher",
+      "coffee": "Kaffee",
+      "spent": "Ausgaben im Zeitraum",
+      "free": "9 Stunden frei"
+    }
   },
   "consent": {
     "language": "Sprache",
@@ -1555,6 +1693,7 @@
   },
   "holidays": {
     "open": "Feiertage",
+    "openShort": "Feiertage",
     "title": "Feiertage importieren",
     "intro": "Wähle Land und Jahre, um die Feiertage in deinen Kalender zu übernehmen. Die Feiertagsdaten sind in die App integriert, daher wird beim Import weder ein anderer Dienst kontaktiert noch dein Standort genutzt. Das voreingestellte Land wird nur aus Zeitzone und Sprache deines Browsers geschätzt.",
     "country": "Land / Region",
@@ -1649,6 +1788,7 @@
   },
   "trash": {
     "open": "Zuletzt gelöscht",
+    "openShort": "Gelöscht",
     "title": "Zuletzt gelöscht",
     "intro": "Gelöschte Termine bleiben hier 30 Tage und werden danach automatisch endgültig gelöscht. Beim Wiederherstellen kehrt der Termin in deinen Kalender zurück.",
     "empty": "Keine zuletzt gelöschten Termine",
@@ -1679,6 +1819,7 @@
   "invoice": {
     "title": "E-Rechnungen importieren",
     "open": "E-Rechnungen importieren",
+    "openShort": "E-Rechnungen",
     "settingsButton": "Taiwanische E-Rechnungs-CSV importieren",
     "privacy": "E-Rechnungs-CSV-Dateien werden nur auf diesem Gerät gelesen und nicht hochgeladen. Träger-Barcodes und Steuernummern der Verkäufer werden nicht gespeichert.",
     "pick": "CSV-Dateien auswählen (mehrere möglich)",
@@ -1778,6 +1919,8 @@
     "restockOnly": "Nur auffüllen",
     "skip": "Überspringen",
     "recordedBadge": "Eingetragen",
-    "keptInLedgerHint": "Der Eintrag bleibt im Haushaltsbuch erhalten"
+    "keptInLedgerHint": "Der Eintrag bleibt im Haushaltsbuch erhalten",
+    "movedToday": "„{{title}}“ hat jetzt das heutige Datum",
+    "keepDate": "Zurück auf {{date}}"
   }
 }

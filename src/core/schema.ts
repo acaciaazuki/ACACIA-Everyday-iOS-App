@@ -49,6 +49,11 @@ export const eventSchema = z.object({
   remindMinutes: z.number().int().min(0).max(1440).optional().catch(undefined),
   /** 週期重複行程單次請假／略過的日期（YYYY-MM-DD）；舊資料沒有時視為無略過日期 */
   excludedDates: z.array(z.string().regex(/^\d{4}-\d{2}-\d{2}$/)).optional().catch(undefined),
+  /**
+   * 重複行程的結束日（最後一期最晚在這一天開始）；沒有表示一直重複。早於 dateISO 時忽略（見 core/span.ts）。
+   * 「這次和之後都改」會讓原本的系列停在前一天，過去的紀錄才不會跟著變
+   */
+  untilISO: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional().catch(undefined),
   /** 在行事曆當天清單置頂（重複行程每天都置頂）；舊資料沒有時視為未置頂 */
   pinned: z.boolean().optional().catch(undefined),
   /**
@@ -106,6 +111,8 @@ export const taskSchema = z.object({
   removedSubtasks: z.array(z.string()).optional().catch(undefined),
   /** 完成後自動建立的下一期待辦 id：取消再勾選時不會重複建立 */
   nextId: z.string().optional().catch(undefined),
+  /** 勾選完成的時間（毫秒）；取消勾選時清掉。沒有日期的緩緩靠它知道是哪一天完成的（行事曆回顧用），舊資料沒有這個欄位 */
+  doneAt: z.number().int().nonnegative().optional().catch(undefined),
   /**
    * 移到回收桶的時間（毫秒，跟行程的 deletedAt 相同格式）；沒有表示正常的待辦。
    * 30 天後自動永久刪除（見 core/tasks.ts 的 purgeExpiredDeletedTasks）
@@ -148,7 +155,7 @@ export const expenseSchema = z.object({
   recurringPeriod: isoDate.optional(),
   /** 分期款帶入時是第幾期，刪掉這一筆時用來退回範本的期數 */
   installment: z.number().int().min(1).optional(),
-  /** 從哪一個訂閱服務一鍵入帳（搭配 date 避免同一次扣款重複記進帳本） */
+  /** 從哪一個訂閱服務一鍵入帳（搭配 date 避免同一次扣款重複記進記帳簿） */
   subscriptionId: z.string().optional(),
   /**
    * 打勾（買到）時自動補進哪一個庫存用品、補了多少。用來避免重複入庫：
@@ -171,11 +178,18 @@ export const expenseSchema = z.object({
    * 再按一次記帳不會重複寫入；取消打勾也不會清掉，帳目金額保留在記帳簿。舊資料沒有這個欄位
    */
   loggedAt: z.number().int().nonnegative().optional().catch(undefined),
+  /**
+   * 幫誰代購／代墊（選填，自由輸入，例如「小惠姊」）。填了就代表這筆錢之後要跟對方收回，清單上顯示「待轉帳」；
+   * 舊資料沒有這個欄位。格式壞掉時當作沒有，不讓整份資料讀取失敗
+   */
+  owedBy: z.string().trim().min(1).max(40).optional().catch(undefined),
+  /** 代購／代墊的錢已經收回（已結清）。只有 owedBy 有值時才有意義；舊資料沒有這個欄位 */
+  owedSettled: z.boolean().optional().catch(undefined),
 })
 
 /**
  * 週期固定支出範本：每期都要付的款項（手機月費、信用卡分期、貸款、管理費、保險月繳…）。
- * 範本本身不算支出，在「新增記帳」的「固定週期」分頁存檔時，或之後在記帳本的「固定支出」帶入，才會寫成記帳。
+ * 範本本身不算支出，在「新增記帳」的「固定週期」分頁存檔時，或之後在記帳簿的「固定支出」帶入，才會寫成記帳。
  */
 /** 固定支出的扣款頻率（順序就是表單選單的順序） */
 export const RECURRING_FREQS = ['weekly', 'biweekly', 'monthly', 'bimonthly', 'quarterly', 'semiannual', 'yearly'] as const
@@ -484,7 +498,7 @@ export const holidaySetSchema = z.object({
   days: z.array(holidayDaySchema),
 })
 
-/** 一個已結算的記帳週期。start 是週期開始日，同時也是這筆歸檔的識別，年度記帳本依 start 的年份歸屬 */
+/** 一個已結算的記帳週期。start 是週期開始日，同時也是這筆歸檔的識別，年度記帳簿依 start 的年份歸屬 */
 export const archiveSchema = z.object({
   start: isoDate,
   end: isoDate,
@@ -512,6 +526,15 @@ export const syncMetaSchema = z.object({
 export const dayOrderSchema = z.object({
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   ids: z.array(z.string()),
+})
+
+/** 日記一篇最多幾個字 */
+export const DIARY_MAX = 5000
+
+/** 行事曆「這一天」的日記：一天一篇，清空就刪掉那一天的紀錄 */
+export const diarySchema = z.object({
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  text: z.string().max(DIARY_MAX),
 })
 
 export const appDataSchema = z.object({
@@ -542,6 +565,8 @@ export const appDataSchema = z.object({
   holidays: z.array(holidaySetSchema).default([]),
   /** 行事曆每天的手動排序；舊資料沒有這個欄位，讀進來時補空陣列 */
   dayOrders: z.array(dayOrderSchema).default([]),
+  /** 每天的日記；舊資料沒有這個欄位，讀進來時補空陣列 */
+  diary: z.array(diarySchema).default([]),
   updatedAt: z.number(),
   /** 逐筆同步的修改紀錄；舊資料沒有 */
   syncMeta: syncMetaSchema.optional(),
@@ -567,6 +592,7 @@ export type HolidaySet = z.infer<typeof holidaySetSchema>
 export type Archive = z.infer<typeof archiveSchema>
 export type Place = z.infer<typeof placeSchema>
 export type DayOrder = z.infer<typeof dayOrderSchema>
+export type DiaryEntry = z.infer<typeof diarySchema>
 export type AppData = z.infer<typeof appDataSchema>
 export type SyncMeta = z.infer<typeof syncMetaSchema>
 
@@ -588,6 +614,7 @@ export const emptyAppData = (): AppData => ({
   recurring: [],
   holidays: [],
   dayOrders: [],
+  diary: [],
   updatedAt: 0,
 })
 

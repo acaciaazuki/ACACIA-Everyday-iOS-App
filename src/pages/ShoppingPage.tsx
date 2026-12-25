@@ -11,6 +11,7 @@ import { TimeField } from '../components/TimeField'
 import { CurrencyPicker } from '../components/CurrencyPicker'
 import { IconSelect } from '../components/IconSelect'
 import { LedgerBook } from '../components/LedgerBook'
+import { LastViewedChip } from '../components/LastViewedChip'
 import { ExpenseDayCard } from '../components/ExpenseDayCard'
 import { ShoppingFollowUpBar } from '../components/ShoppingFollowUpBar'
 import { keptInLedger, type FollowUp } from '../core/shoppingBridge'
@@ -18,37 +19,63 @@ import { AddModeTabs, FrequentExpenseChips, MultiDayExpenseDialog, PaymentField,
 import { frequentExpenseInputs, type FrequentExpenseInput } from '../core/multiDayExpenses'
 import { SavedPlaceChips } from '../components/SavedPlaceChips'
 import { showToast } from '../store/useToastStore'
+import { CURRENT_LEDGER, useLastViewed } from '../store/useLastViewed'
 import { PageHead } from '../components/PageHead'
 import { InvoiceImportDialog } from '../components/LazyDialogs'
 import { RecurringFormDialog, RecurringImportDialog, RecurringManageDialog, type RecurringCreated } from '../components/RecurringDialogs'
 import { Toast } from '../components/Toast'
 import { TotalsText } from '../components/TotalsText'
 import { EXPENSE_CATEGORIES } from '../core/categories'
-import { periodOf, splitUpcoming } from '../core/archive'
+import { periodOf, splitUpcoming, isCarriedOver } from '../core/archive'
 import { toLocalISO } from '../core/date'
 import { BudgetButton } from '../components/BudgetPicker'
 import { CycleDayButton } from '../components/CycleDayPicker'
 import { useCycleStartDay } from '../hooks/useCycleStartDay'
+import { isOwedPending, largeThreshold, matchesExtraFilter, NO_EXTRA_FILTER, paymentOptions, type ExtraLedgerFilter } from '../core/ledgerFilters'
 import { billingPeriod, categoryKey, currencyTotals, expenseCardColors, expenseCurrency, groupExpensesByDay, lineTotal, EXPENSE_STYLE, summarize, type BillingPeriod, type ExpenseDay } from '../core/expenses'
-import { currencyOptions, currencySymbol, CUSTOM_CURRENCY, formatMoney } from '../core/format'
+import { currencyOptions, currencySymbol, CUSTOM_CURRENCY, formatCurrency, formatMoney } from '../core/format'
 import { useCurrency } from '../hooks/useCurrency'
 import type { Expense, Recurring } from '../core/schema'
 import type { StockChange } from '../core/inventory'
 import { nowHHMM } from '../core/time'
 import { useNow } from '../hooks/useNow'
 import { useOpenFromUrl } from '../hooks/useOpenFromUrl'
+import { useNavigate } from 'react-router'
+import { tracksExpiry } from '../core/inventory'
+import { copyExpenseToDate } from '../core/expenseCopy'
+import { recurringAmountSync } from '../core/recurring'
+import { isLatestSubscriptionExpense } from '../core/subscriptions'
 import { monthlyBudgetOf, useAppStore } from '../store/useAppStore'
 import { useThemedColors } from '../theme/useThemedColors'
 
 type Draft = Omit<Expense, 'id' | 'done'>
-/** 每日收據小卡的排版：一律單欄由新到舊往下排，日期、品項、金額上下對齊，查帳時不用左右跳著看；寬螢幕限制寬度，品項和金額不會隔太遠 */
-const DAY_GRID = 'grid max-w-4xl grid-cols-1 gap-3'
+/** 記帳明細表：一張白底表格由新到舊往下排，每天一段、每筆一行，日期、品項、金額上下對齊；寬螢幕限制寬度，品項和金額不會隔太遠（不能加 overflow-hidden，日期欄才能固定在上方） */
+const DAY_GRID = 'max-w-4xl rounded-2xl border border-receipt-line bg-receipt'
 /** 固定支出的彈窗：範本清單兼批次帶入、批次管理、編輯範本（存檔後回到固定支出清單） */
 type RecurringView = 'import' | 'manage' | { edit: Recurring }
 type EditingTarget =
   | 'new'
-  | { kind: 'live'; expense: Expense; focusAmount?: boolean }
-  | { kind: 'archived'; periodStart: string; expense: Expense }
+  | ({ kind: 'live'; expense: Expense; focusAmount?: boolean } & StepInfo)
+  | ({ kind: 'archived'; periodStart: string; expense: Expense } & StepInfo)
+
+/** 從清單點開時才有：那份清單的順序，以及是不是按「上一筆／下一筆」換過來的 */
+interface StepInfo {
+  ids?: string[]
+  stepped?: StepDir
+}
+type StepDir = 'prev' | 'next'
+
+/** 依 id 找出記帳現在在哪裡（本期清單或某一期歸檔）；已刪除就是 null */
+function locateExpense(id: string): EditingTarget | null {
+  const { shopping, archives } = useAppStore.getState()
+  const live = shopping.find((e) => e.id === id)
+  if (live) return { kind: 'live', expense: live }
+  for (const a of archives) {
+    const expense = a.expenses.find((e) => e.id === id)
+    if (expense) return { kind: 'archived', periodStart: a.start, expense }
+  }
+  return null
+}
 
 export function ShoppingPage() {
   const { t, i18n } = useTranslation()
@@ -89,13 +116,46 @@ export function ShoppingPage() {
   const importedMessage = (count: number, completed: string[], later: number) =>
     [later > 0 ? t('recurring.importedLater', { count, later }) : t('recurring.imported', { count }), ...completed.map((name) => t('recurring.completed', { name }))].join(' ')
   const recurringCreatedMessage = (c: RecurringCreated) => (c.count > 0 ? importedMessage(c.count, c.completed, c.later) : t('recurring.saved', { name: c.name }))
-  const openLive = useCallback((expense: Expense) => setEditing({ kind: 'live', expense }), [])
+  const markEntry = useLastViewed((s) => s.markEntry)
+  const lastLive = useLastViewed((s) => s.entries[CURRENT_LEDGER])
+  // 打開既有的一筆：同時記住「剛剛看到這裡」，關掉後在清單上標出來
+  const openExisting = useCallback(
+    (target: Exclude<EditingTarget, 'new'>) => {
+      markEntry(target.kind === 'archived' ? target.periodStart : CURRENT_LEDGER, target.expense.id)
+      setEditing(target)
+    },
+    [markEntry],
+  )
+  const openLive = useCallback((expense: Expense, ids?: string[]) => openExisting({ kind: 'live', expense, ids }), [openExisting])
+  // 上一筆／下一筆：重新從資料裡找（剛存過的內容才會是新的），中途被刪掉的就跳過
+  const stepEditing = (dir: StepDir) => {
+    if (!editing || editing === 'new' || !editing.ids) return
+    const { ids } = editing
+    const d = dir === 'next' ? 1 : -1
+    for (let i = ids.indexOf(editing.expense.id) + d; i >= 0 && i < ids.length; i += d) {
+      const target = locateExpense(ids[i])
+      if (target && target !== 'new') return openExisting({ ...target, ids, stepped: dir })
+    }
+    setEditing(null)
+  }
+  const closeEditing = () => {
+    // 換過幾筆之後關掉：捲到最後看的那一筆，焦點也放在那裡
+    if (editing && editing !== 'new' && editing.stepped) {
+      const id = CSS.escape(editing.expense.id)
+      setTimeout(() => {
+        const row = document.querySelector<HTMLElement>(`[data-expense="${id}"], [data-expense-row="${id}"], [data-upcoming-row="${id}"]`)
+        row?.scrollIntoView?.({ block: 'center' })
+        row?.querySelector<HTMLElement>('[data-open-expense]')?.focus({ preventScroll: true })
+      }, 30)
+    }
+    setEditing(null)
+  }
   useOpenFromUrl(shopping, openLive)
   // 搜尋結果是固定支出範本時，直接打開那個範本的編輯框
   const recurring = useAppStore((s) => s.recurring)
   const openRecurring = useCallback((r: Recurring) => setRecView({ edit: r }), [])
   useOpenFromUrl(recurring, openRecurring, 'recurring')
-  // 搜尋結果若是已歸檔的記帳，不開編輯框，改成在年度記帳本裡展開並標出那一筆
+  // 搜尋結果若是已歸檔的記帳，不開編輯框，改成在年度記帳簿裡展開並標出那一筆
   const archived = useMemo(() => archives.flatMap((a) => a.expenses), [archives])
   useOpenFromUrl(archived, (e) => setFocusId(e.id))
   const lng = i18n.resolvedLanguage ?? 'zh-TW'
@@ -108,7 +168,7 @@ export function ShoppingPage() {
   const cycleDay = useCycleStartDay()
   const period = billingPeriod(now, cycleDay)
   const todayISO = toLocalISO(now)
-  // 週期結束後，上一期的記帳自動收進年度記帳本（沒有要歸檔的就什麼都不做）
+  // 週期結束後，上一期的記帳自動收進年度記帳簿（沒有要歸檔的就什麼都不做）
   useEffect(() => {
     archiveShopping('ended', todayISO)
   }, [shopping, todayISO, archiveShopping])
@@ -119,6 +179,8 @@ export function ShoppingPage() {
   const [showUpcoming, setShowUpcoming] = useState(false)
   const [statusFilter, setStatusFilter] = useState<'all' | 'pending' | 'done'>('all')
   const [catFilter, setCatFilter] = useState<string | null>(null)
+  // 付款方式、不含大額、不含固定支出：查帳時抓出這一期真正的日常花費
+  const [extra, setExtra] = useState<ExtraLedgerFilter>(NO_EXTRA_FILTER)
   // 本期清單的輕量搜尋：點放大鏡展開，比對品名、商店、備註、付款方式與分類名稱；Esc 收起並清空
   const [searchOpen, setSearchOpen] = useState(false)
   const [query, setQuery] = useState('')
@@ -135,7 +197,9 @@ export function ShoppingPage() {
   const { total, paidTotal, totals, paidTotals, pendingTotals, byCategory } = summarize(shopping, period, currency)
   const budgetUsed = onlyPaid ? paidTotal : total
   const hasForeign = totals.some(([c]) => c !== currency)
-  const percent = showBudget ? Math.min((budgetUsed / monthlyBudget) * 100, 100) : 0
+  // 文字照實顯示（超支時會超過 100%），進度條長度最多填滿
+  const percent = showBudget ? (budgetUsed / monthlyBudget) * 100 : 0
+  const barPercent = Math.min(percent, 100)
   const over = showBudget && budgetUsed > monthlyBudget
   const hasSplit = paidTotals.length > 0 && pendingTotals.length > 0
   const keyLabel = (k: string) => (k.startsWith('custom:') ? k.slice(7) : t(`expenseCat.${k}`))
@@ -144,12 +208,22 @@ export function ShoppingPage() {
   const q = query.trim().toLowerCase()
   const matchesQuery = (s: Expense) =>
     !q || [s.title, s.store, s.note ?? '', s.payment ?? '', keyLabel(categoryKey(s))].some((v) => v.toLowerCase().includes(q))
+  const payments = paymentOptions(visible)
+  // 選的付款方式這一期已經沒有了，就自動恢復成不限
+  const activeExtra: ExtraLedgerFilter = extra.payment !== null && !payments.includes(extra.payment) ? { ...extra, payment: null } : extra
+  const hasFixed = visible.some((e) => e.recurringId)
+  // 還沒收回的代購／代墊（例如幫小惠姊代買的東西），月底對帳時一眼看到要跟誰收多少
+  const owedPending = visible.filter(isOwedPending)
+  const updateExpenseInList = useAppStore((s) => s.updateExpense)
   const filteredVisible = visible.filter(
     (s) =>
       (statusFilter === 'all' ? true : statusFilter === 'done' ? s.done : !s.done) &&
       (activeCatFilter === null || categoryKey(s) === activeCatFilter) &&
+      matchesExtraFilter(s, activeExtra, currency) &&
       matchesQuery(s),
   )
+  const isFiltering = statusFilter !== 'all' || activeCatFilter !== null || !!q || activeExtra.payment !== null || activeExtra.noLarge || activeExtra.noFixed || activeExtra.owedOnly
+  const filteredTotals = currencyTotals(filteredVisible, currency)
   // 「全部」檢視時，今天之後才會發生的預排款項（例如固定支出、多日預先排好的午餐與計程車）收進頂部可展開的橫幅；
   // 「待買」「已購」檢視完整展開，方便一次檢視與管理
   const [showSoon, setShowSoon] = useState(false)
@@ -158,7 +232,14 @@ export function ShoppingPage() {
   const soonDays = groupExpensesByDay(soonList).reverse()
   const soonCount = soonList.length
   const soonTotals = currencyTotals(soonList, currency)
-  const listDays = groupExpensesByDay(filteredVisible.filter((e) => !isSoon(e)))
+  // 之前週期還沒買到、或代墊還沒收回的：單獨一區放在最上面，不會跟本期的帳混在一起
+  const isCarried = (e: Expense) => Boolean(e.date) && e.date < period.start && isCarriedOver(e)
+  const carriedList = filteredVisible.filter(isCarried)
+  const carriedDays = groupExpensesByDay(carriedList)
+  const [showCarried, setShowCarried] = useState(true)
+  const listDays = groupExpensesByDay(filteredVisible.filter((e) => !isSoon(e) && !isCarried(e)))
+  // 編號跟畫面由上到下的順序一致，三個區塊各自從 1 開始
+  const [carriedOrder, soonOrder, listOrder] = [carriedDays, soonDays, listDays].map(orderOf)
   const stockToast = (c: StockChange) => {
     const unit = c.item.unit || t('inv.defaultUnit')
     return c.qty > 0 ? t('inv.toast.restocked', { name: c.item.name, count: c.qty, unit }) : t('inv.toast.unstocked', { name: c.item.name, count: -c.qty, unit })
@@ -167,9 +248,16 @@ export function ShoppingPage() {
     if (!s.done) {
       // 打勾買到：不跳出視窗，在這一筆下方展開收尾小條（順便記一筆、補庫存、略過）；
       // 庫存改由收尾小條補進，略過時用品維持連結，庫存頁仍可一鍵補進
-      const f = completeShoppingItem(s.id)
+      const f = completeShoppingItem(s.id, todayISO)
       const needsBar = !!f && (!!f.inventoryId || (s.amt === 0 && !s.recurringId && s.loggedAt == null))
       setFollowUp(needsBar ? f : null)
+      // 買到的那天才是消費日：改成今天，並提供改回原本日期的按鈕
+      const from = f?.movedFrom
+      if (from)
+        showMsg(t('bridge.movedToday', { title: s.title }), {
+          label: t('bridge.keepDate', { date: from.slice(5).replace('-', '/') }),
+          onClick: () => updateExpenseInList(s.id, { date: from }),
+        })
       return
     }
     if (followUp?.expenseId === s.id) setFollowUp(null)
@@ -193,12 +281,13 @@ export function ShoppingPage() {
         suggestedAmount={followUp.suggestedAmount}
         canRestock={canRestock}
         logged={s.loggedAt != null}
-        onRecord={(amount, restock) => {
-          const r = recordExpenseAndRestock(s.id, amount, restock, todayISO, nowHHMM())
+        askExpiry={!!item && tracksExpiry(item)}
+        onRecord={(amount, restock, expiry) => {
+          const r = recordExpenseAndRestock(s.id, amount, restock, todayISO, nowHHMM(), expiry)
           if (r.restocked > 0) showMsg(restockMsg(r.restocked))
         }}
-        onRestockOnly={() => {
-          const n = restockOnly(s.id)
+        onRestockOnly={(expiry) => {
+          const n = restockOnly(s.id, expiry)
           if (n > 0) showMsg(restockMsg(n))
         }}
         onSkip={() => undefined}
@@ -206,8 +295,8 @@ export function ShoppingPage() {
       />
     )
   }
-  const renderDay = (d: ExpenseDay) => (
-    <ExpenseDayCard day={d} todayISO={todayISO} lng={lng} currency={currency} money={money} onToggle={handleToggle} onEdit={(e) => setEditing({ kind: 'live', expense: e })} renderAfter={renderFollowUp} />
+  const renderDay = (d: ExpenseDay, order: ListOrder) => (
+    <ExpenseDayCard day={d} todayISO={todayISO} lng={lng} currency={currency} money={money} onToggleOwed={(e) => updateExpenseInList(e.id, { owedSettled: !e.owedSettled || undefined })} onToggle={handleToggle} onEdit={(e) => openLive(e, order.ids)} renderAfter={renderFollowUp} numbers={order.numbers} lastId={lastLive} />
   )
 
   return (
@@ -217,15 +306,15 @@ export function ShoppingPage() {
         title={t('shopping.title')}
         actions={
           <>
-            {/* 固定支出拆成兩顆圖示按鈕：新增（直接開「固定週期」新增表單）、管理（帶入本期、編輯範本） */}
-            <IconButton label={t('recurring.add')} onClick={() => openNew('recurring')}>
+            {/* 固定支出拆成兩顆圖示加短文字的按鈕：新增（直接開「固定週期」新增表單）、管理（帶入本期、編輯範本） */}
+            <IconButton label={t('recurring.add')} caption={t('recurring.addShort')} onClick={() => openNew('recurring')}>
               <BatchAddIcon />
             </IconButton>
-            <IconButton label={t('recurring.manageButton')} onClick={() => setRecView('import')}>
+            <IconButton label={t('recurring.manageButton')} caption={t('recurring.manageShort')} onClick={() => setRecView('import')}>
               <BatchManageIcon />
             </IconButton>
             {/* 匯入電子發票 CSV（財政部格式或一般 CSV） */}
-            <IconButton label={t('invoice.open')} onClick={() => setInvoiceOpen(true)} data-invoice-import>
+            <IconButton label={t('invoice.open')} caption={t('invoice.openShort')} onClick={() => setInvoiceOpen(true)} data-invoice-import>
               <Icon name="receipt" className="size-[calc(24px*var(--fs))]" />
             </IconButton>
             <PageAddButton icon="ledger" label={t('shopping.add')} hint={t('common.quickAddShortcut')} onClick={() => openNew()} />
@@ -290,7 +379,7 @@ export function ShoppingPage() {
             </ul>
           )}
         </section>
-        {/* 預算進度：百分比、進度條（使用者隱藏預算進度條時，只留設定預算的按鈕）；「歸檔本期」在年度記帳本標題旁，避免誤按 */}
+        {/* 預算進度：百分比、進度條（使用者隱藏預算進度條時，只留設定預算的按鈕）；「歸檔本期」在年度記帳簿標題旁，避免誤按 */}
         <div className="flex min-w-0 items-center gap-3 rounded-2xl border border-line bg-paper px-4 py-3 shadow-soft">
           {showBudget ? (
             <div className="min-w-0 flex-1">
@@ -298,9 +387,14 @@ export function ShoppingPage() {
                 <p className="text-[length:calc(11px*var(--fs))] whitespace-nowrap text-[color:var(--hc-text-7d8882)]">{t('shopping.budget', { percent: percent.toFixed(1) })}</p>
                 <BudgetButton />
               </div>
-              <div className="mt-2 h-2 overflow-hidden rounded-full bg-[color:var(--hc-bg-eeece6)]" role="progressbar" aria-label={t('shopping.budget', { percent: percent.toFixed(1) })} aria-valuenow={Math.round(percent)} aria-valuemin={0} aria-valuemax={100}>
-                <div data-over={over || undefined} className={`h-full rounded-full transition-[width] duration-500 ${over ? 'bg-[color:var(--hc-bg-c87a68)]' : 'bg-sage'}`} style={{ width: `${percent}%` }} />
+              <div className="mt-2 h-2 overflow-hidden rounded-full bg-[color:var(--hc-bg-eeece6)]" role="progressbar" aria-label={t('shopping.budget', { percent: percent.toFixed(1) })} aria-valuenow={Math.round(barPercent)} aria-valuemin={0} aria-valuemax={100}>
+                <div data-over={over || undefined} className={`h-full rounded-full transition-[width] duration-500 ${over ? 'bg-[color:var(--hc-bg-c87a68)]' : 'bg-sage'}`} style={{ width: `${barPercent}%` }} />
               </div>
+              {over && (
+                <p data-budget-over className="mt-1.5 text-[length:calc(12px*var(--fs))] leading-snug font-bold text-[color:var(--hc-text-c87a68)] tabular-nums">
+                  {t('shopping.budgetOver', { amount: money(budgetUsed - monthlyBudget, currency) })}
+                </p>
+              )}
               {/* 還沒自己設定過預算時，說清楚百分比是跟預設值比，免得不知道 0.6% 從哪來 */}
               {settings.monthlyBudget === undefined && (
                 <p data-budget-default-hint className="mt-1.5 text-[length:calc(10px*var(--fs))] leading-snug text-[color:var(--hc-text-9aa59f)]">
@@ -393,15 +487,107 @@ export function ShoppingPage() {
                 {t('recurring.manageBatch.button')}
               </Button>
             )}
-            <span className="text-xs text-muted">{t('shopping.count', { count: filteredVisible.length })}</span>
+            <span className="text-xs text-muted">
+              {t('shopping.count', { count: filteredVisible.length })}
+              {isFiltering && filteredTotals.length > 0 && (
+                <span data-filtered-total>
+                  {' · '}
+                  {t('shopping.filter.filteredTotal')}{' '}
+                  <b className="inline-flex flex-wrap gap-x-1 text-ink">
+                    <TotalsText totals={filteredTotals} money={money} fallback={currency} />
+                  </b>
+                </span>
+              )}
+            </span>
           </div>
         </div>
+        {visible.length > 0 && (
+          <div data-ledger-extra-filters className="-mt-1 mb-3 flex flex-wrap items-center gap-2">
+            {payments.length > 0 && (
+              <label className="inline-flex items-center gap-1.5 rounded-full border border-line bg-field py-0.5 pr-1 pl-3 text-xs focus-within:border-sage">
+                <span className="text-muted">{t('shopping.filter.payment')}</span>
+                <select
+                  data-payment-filter
+                  value={activeExtra.payment ?? ''}
+                  onChange={(e) => setExtra((f) => ({ ...f, payment: e.target.value || null }))}
+                  className="rounded-full bg-transparent py-0.5 font-bold text-ink outline-none"
+                >
+                  <option value="">{t('shopping.filter.paymentAll')}</option>
+                  {payments.map((p) => (
+                    <option key={p} value={p}>
+                      {p}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+            <button
+              type="button"
+              aria-pressed={activeExtra.noLarge}
+              title={t('shopping.filter.noLargeHint', { amount: money(largeThreshold(currency), currency) })}
+              onClick={() => setExtra((f) => ({ ...f, noLarge: !f.noLarge }))}
+              className={`rounded-full border px-2.5 py-0.5 text-xs font-bold transition ${activeExtra.noLarge ? 'border-sage bg-sage-light text-sage-dark' : 'border-line text-muted hover:text-ink'}`}
+            >
+              {t('shopping.filter.noLarge', { amount: money(largeThreshold(currency), currency) })}
+            </button>
+            {owedPending.length > 0 && (
+              <button
+                type="button"
+                data-owed-filter
+                aria-pressed={activeExtra.owedOnly}
+                onClick={() => setExtra((f) => ({ ...f, owedOnly: !f.owedOnly }))}
+                className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-bold transition ${activeExtra.owedOnly ? 'border-[color:var(--hc-text-9a6a17)] bg-[color:var(--hc-bg-fff3dc)] text-[color:var(--hc-text-9a6a17)]' : 'border-line text-muted hover:text-ink'}`}
+              >
+                {t('shopping.filter.owedOnly', { count: owedPending.length })}
+                <span className="inline-flex gap-x-1 font-semibold tabular-nums">
+                  <TotalsText totals={currencyTotals(owedPending, currency)} money={money} fallback={currency} />
+                </span>
+              </button>
+            )}
+            {hasFixed && (
+              <button
+                type="button"
+                aria-pressed={activeExtra.noFixed}
+                onClick={() => setExtra((f) => ({ ...f, noFixed: !f.noFixed }))}
+                className={`rounded-full border px-2.5 py-0.5 text-xs font-bold transition ${activeExtra.noFixed ? 'border-sage bg-sage-light text-sage-dark' : 'border-line text-muted hover:text-ink'}`}
+              >
+                {t('shopping.filter.noFixed')}
+              </button>
+            )}
+          </div>
+        )}
         {visible.length === 0 ? (
           <p className="font-wenkai py-4 text-center text-muted">{t('shopping.empty')}</p>
         ) : filteredVisible.length === 0 ? (
           <p className="py-4 text-center text-muted">{t('shopping.filter.emptyFiltered')}</p>
         ) : (
           <>
+            {carriedDays.length > 0 && (
+              <div data-carried className="mb-4 rounded-2xl border border-[color:var(--hc-line-e8dfcc)] bg-[color:var(--hc-bg-f7f2e8)]">
+                <button
+                  type="button"
+                  aria-expanded={showCarried}
+                  aria-controls="shopping-carried"
+                  onClick={() => setShowCarried((v) => !v)}
+                  className="flex min-h-11 w-full flex-wrap items-center gap-x-2 gap-y-0.5 px-4 py-2.5 text-left text-[length:calc(12.5px*var(--fs))] font-bold text-[color:var(--hc-text-7d7462)]"
+                >
+                  <span>{t('shopping.carried.title', { count: carriedList.length })}</span>
+                  <span aria-hidden className={`ml-auto inline-block text-base leading-none transition-transform ${showCarried ? '-rotate-90' : 'rotate-90'}`}>
+                    ›
+                  </span>
+                </button>
+                {showCarried && (
+                  <div id="shopping-carried" className="px-3 pb-3">
+                    <p className="mb-3 px-1 text-[length:calc(12px*var(--fs))] leading-relaxed text-muted">{t('shopping.carried.hint')}</p>
+                    <ul className={DAY_GRID} aria-label={t('shopping.carried.title', { count: carriedList.length })}>
+                      {carriedDays.map((d) => (
+                        <li key={d.date}>{renderDay(d, carriedOrder)}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
+            )}
             {/* 「全部」檢視：今天之後才會發生的預排款項先收合，避免一打開就被幾十筆未發生的重複項目洗版 */}
             {soonDays.length > 0 && (
               <div data-soon className="mb-4 rounded-2xl border border-[color:var(--hc-line-d9d5ca)] bg-[color:var(--hc-bg-eef1ef)]">
@@ -426,18 +612,18 @@ export function ShoppingPage() {
                     <p className="mb-3 px-1 text-[length:calc(11px*var(--fs))] leading-relaxed text-muted">{t('shopping.soon.hint')}</p>
                     <ul className={DAY_GRID} aria-label={t('shopping.soon.title')}>
                       {soonDays.map((d) => (
-                        <li key={d.date}>{renderDay(d)}</li>
+                        <li key={d.date}>{renderDay(d, soonOrder)}</li>
                       ))}
                     </ul>
                   </div>
                 )}
               </div>
             )}
-            {/* 每日收據小卡：單欄時間軸，由新到舊 */}
+            {/* 記帳明細表：每筆一行，全部攤開 */}
             {listDays.length > 0 && (
               <ul className={DAY_GRID} aria-label={t('shopping.list')}>
                 {listDays.map((d) => (
-                  <li key={d.date || 'none'}>{renderDay(d)}</li>
+                  <li key={d.date || 'none'}>{renderDay(d, listOrder)}</li>
                 ))}
               </ul>
             )}
@@ -475,13 +661,17 @@ export function ShoppingPage() {
                           </span>
                         </div>
                         <ul className="mt-1 grid">
-                          {g.expenses.map((e) => (
-                            <li key={e.id}>
-                              <button type="button" onClick={() => setEditing({ kind: 'live', expense: e })} className="flex min-h-9 w-full items-center justify-between gap-3 rounded-md px-1 text-left text-sm hover:bg-paper">
-                                <span className="min-w-0 truncate">
+                          {g.expenses.map((e, i) => (
+                            <li key={e.id} data-upcoming-row={e.id} className={e.id === lastLive ? 'rounded-md ring-2 ring-sage' : undefined}>
+                              <button type="button" data-open-expense onClick={() => openLive(e, g.expenses.map((x) => x.id))} className="flex min-h-9 w-full items-center justify-between gap-3 rounded-md px-1 text-left text-sm hover:bg-paper">
+                                <span aria-hidden data-row-no className="min-w-[1.5em] shrink-0 text-right text-[length:calc(11px*var(--fs))] text-muted tabular-nums">
+                                  {i + 1}
+                                </span>
+                                <span className="min-w-0 flex-1 truncate">
                                   {e.title}
                                   <small className="ml-2 text-[length:calc(11px*var(--fs))] text-muted tabular-nums">{e.date.slice(5).replace('-', '/')}</small>
                                 </span>
+                                {e.id === lastLive && <LastViewedChip>{t('shopping.seen.here')}</LastViewedChip>}
                                 <span className="shrink-0 font-semibold tabular-nums">{money(e.amt, expenseCurrency(e, currency))}</span>
                               </button>
                             </li>
@@ -503,7 +693,7 @@ export function ShoppingPage() {
         currency={currency}
         currentStart={period.start}
         onRestore={restoreArchive}
-        onEditExpense={(periodStart, expense) => setEditing({ kind: 'archived', periodStart, expense })}
+        onEditExpense={(periodStart, expense, ids) => openExisting({ kind: 'archived', periodStart, expense, ids })}
         focusId={focusId}
         action={
           <Button variant="ghost" className="shrink-0 px-3! py-1! text-xs whitespace-nowrap" disabled={inPeriod === 0} title={inPeriod === 0 ? t('shopping.archive.nothing') : undefined} onClick={() => setConfirmArchive(true)}>
@@ -595,11 +785,27 @@ export function ShoppingPage() {
             )
           }}
           onStockChange={(c) => showMsg(stockToast(c))}
-          onClose={() => setEditing(null)}
+          onOpenRecurring={(r) => {
+            setEditing(null)
+            setRecView({ edit: r })
+          }}
+          stepIds={editing === 'new' ? undefined : editing.ids}
+          stepped={editing === 'new' ? undefined : editing.stepped}
+          onStep={stepEditing}
+          onClose={closeEditing}
         />
       )}
     </>
   )
+}
+
+interface ListOrder {
+  ids: string[]
+  numbers: Map<string, number>
+}
+function orderOf(days: ExpenseDay[]): ListOrder {
+  const ids = days.flatMap((d) => d.expenses.map((e) => e.id))
+  return { ids, numbers: new Map(ids.map((id, i) => [id, i + 1])) }
 }
 
 function ExpenseDialog({
@@ -612,6 +818,10 @@ function ExpenseDialog({
   cycleDay,
   onSavedPast,
   onStockChange,
+  onOpenRecurring,
+  stepIds,
+  stepped,
+  onStep,
   onClose,
 }: {
   expense: Expense | null
@@ -626,9 +836,19 @@ function ExpenseDialog({
   onSavedPast: (id: string, period: BillingPeriod) => void
   /** 存檔時切換了已付款／待買，且連動到庫存用品時，回報庫存變動讓頁面顯示提示 */
   onStockChange: (change: StockChange) => void
+  /** 這一筆是從固定支出範本帶入時，跳去修改那個範本 */
+  onOpenRecurring?: (r: Recurring) => void
+  /** 從清單點開時，那份清單的順序；有兩筆以上才顯示「上一筆／下一筆」 */
+  stepIds?: string[]
+  stepped?: StepDir
+  onStep: (dir: StepDir) => void
   onClose: () => void
 }) {
   const { t, i18n } = useTranslation()
+  const navigate = useNavigate()
+  // 這一筆連動的固定支出範本或訂閱：可以直接點回去改金額或扣款日
+  const linkedRecurring = useAppStore((s) => (expense?.recurringId ? s.recurring.find((r) => r.id === expense.recurringId) : undefined))
+  const linkedSub = useAppStore((s) => (expense?.subscriptionId ? s.subscriptions.find((x) => x.id === expense.subscriptionId) : undefined))
   const defaultCurrency = useCurrency()
   const shopping = useAppStore((s) => s.shopping)
   const archives = useAppStore((s) => s.archives)
@@ -647,6 +867,9 @@ function ExpenseDialog({
   const updateExpense = useAppStore((s) => s.updateExpense)
   const removeExpense = useAppStore((s) => s.removeExpense)
   const updateArchivedExpense = useAppStore((s) => s.updateArchivedExpense)
+  const updateSubscription = useAppStore((s) => s.updateSubscription)
+  const updateRecurring = useAppStore((s) => s.updateRecurring)
+  const updateExpenses = useAppStore((s) => s.updateExpenses)
   const removeArchivedExpense = useAppStore((s) => s.removeArchivedExpense)
   const toggleExpense = useAppStore((s) => s.toggleExpense)
   const [draft, setDraft] = useState<Draft>(() => {
@@ -687,12 +910,12 @@ function ExpenseDialog({
   // 「更多選項」：編輯時填過數量單價、商店、備註或改過顏色就預設展開，新增時收起來
   const [moreOpen, setMoreOpen] = useState(
     () =>
-      (!!expense && (expense.unitPrice != null || !!expense.store || !!expense.note || !!expense.payment || (!!expense.bgColor && expense.bgColor !== '#ffffff') || !!expense.titleColor)) ||
+      (!!expense && (expense.unitPrice != null || !!expense.store || !!expense.note || !!expense.payment || !!expense.owedBy || (!!expense.bgColor && expense.bgColor !== '#ffffff') || !!expense.titleColor)) ||
       (!expense && !!(carry?.payment || carry?.note || carry?.store)),
   )
   const set = (patch: Partial<Draft>) => setDraft((d) => ({ ...d, ...patch }))
   // 收起時在標題旁簡短列出已填的內容，不用展開也知道有填
-  const moreSummary = [draft.store.trim(), draft.payment?.trim(), draft.note?.trim()].filter(Boolean).join(' · ')
+  const moreSummary = [draft.store.trim(), draft.payment?.trim(), draft.note?.trim(), draft.owedBy?.trim() ? t('shopping.owed.forWhom', { who: draft.owedBy.trim() }) : ''].filter(Boolean).join(' · ')
   // 常記品項（只有新增時）：帶入名稱、分類、金額、幣別、付款方式與商店；日期維持今天，由使用者確認，不沿用舊日期
   const frequent = useMemo(() => (expense ? [] : frequentExpenseInputs(shopping, archives, 10)), [expense, shopping, archives])
   const [applied, setApplied] = useState('')
@@ -706,6 +929,18 @@ function ExpenseDialog({
     if (x.payment || x.store) setMoreOpen(true)
     setApplied(t('shopping.frequent.applied', { title: x.title }))
     setError('')
+  }
+  // 複製到今天：每天都一樣的帳（例如通勤計程車）點開舊的那一筆按一下就好；原本已付款的，複製出來也是已付款
+  const copyToToday = () => {
+    if (!expense) return
+    const st = useAppStore.getState()
+    const id = st.addExpense(copyExpenseToDate(expense, toLocalISO()))
+    if (expense.done) st.toggleExpense(id)
+    showToast({
+      message: t('shopping.copy.done', { title: expense.title }),
+      action: { label: t('trash.undo'), onClick: () => useAppStore.getState().removeExpense(id) },
+    })
+    onClose()
   }
   // 刪除：不再跳確認視窗，直接刪除並在畫面下方提示「復原」（分期款退回的期數也會一起還原）
   const deleteExpense = () => {
@@ -725,13 +960,43 @@ function ExpenseDialog({
     })
     onClose()
   }
+  // 訂閱入帳的這一筆金額跟訂閱不同時，可以一併更新訂閱的金額；幣別不同（例如外幣換算後的實際扣款）或沒填金額時不提供
+  const newAmt = Number(amt) || 0
+  const canSyncSub = !!expense && !!linkedSub && newAmt > 0 && newAmt !== linkedSub.amount && cur === linkedSub.currency
+  // 還沒手動勾選過時：這次改了金額、而且是最近一期才預設勾選，更正舊帳不會把訂閱改回舊價格
+  const [syncSubChoice, setSyncSubChoice] = useState<boolean | null>(null)
+  const latestSubExpense = useMemo(() => !!expense && isLatestSubscriptionExpense(expense, shopping, archives), [expense, shopping, archives])
+  const syncSub = canSyncSub && (syncSubChoice ?? (latestSubExpense && newAmt !== expense.amt))
+  // 固定支出帶入的這一筆也一樣，連同已經先加入、還沒付款的之後各期一起更新；範本金額是 0（每期金額不固定）時不預設勾選
+  const recurringSync = useMemo(
+    () => (expense && linkedRecurring ? recurringAmountSync(expense, linkedRecurring, shopping, archives, toLocalISO()) : null),
+    [expense, linkedRecurring, shopping, archives],
+  )
+  const laterCount = recurringSync?.later.length ?? 0
+  const canSyncRecurring =
+    !!linkedRecurring && newAmt > 0 && newAmt !== linkedRecurring.amount && cur === linkedRecurring.currency && (!linkedRecurring.done || laterCount > 0)
+  const [syncRecurringChoice, setSyncRecurringChoice] = useState<boolean | null>(null)
+  const syncRecurring =
+    canSyncRecurring && (syncRecurringChoice ?? (!!recurringSync?.isLatest && linkedRecurring.amount > 0 && newAmt !== expense?.amt))
   const pastPeriod = !archivedPeriodStart && draft.date && draft.date < currentPeriod.start ? periodOf(draft.date, cycleDay) : null
 
-  const submit = (e: FormEvent) => {
-    e.preventDefault()
+  // 有沒有改過：換到別筆之前要先存，按鈕文字也跟著說清楚
+  const snapshot = JSON.stringify([draft, qty, unit, amt, curChoice, customSym, paid, syncSubChoice, syncRecurringChoice])
+  const [initial] = useState(snapshot)
+  const dirty = snapshot !== initial
+  const pos = expense && stepIds ? stepIds.indexOf(expense.id) : -1
+
+  /** 存檔；欄位不合格時顯示原因並回傳 false */
+  const save = (): boolean => {
     const title = draft.title.trim()
-    if (!title) return setError(t('shopping.form.titleRequired'))
-    if (!cur) return setError(t('currency.customRequired'))
+    if (!title) {
+      setError(t('shopping.form.titleRequired'))
+      return false
+    }
+    if (!cur) {
+      setError(t('currency.customRequired'))
+      return false
+    }
     const customCat = draft.cat === 'other' ? draft.customCat?.trim() || undefined : undefined
     const quantity = Number(qty)
     const unitPrice = unit.trim() === '' ? undefined : Number(unit)
@@ -741,6 +1006,9 @@ function ExpenseDialog({
       store: draft.store.trim(),
       note: draft.note?.trim() || undefined,
       payment: draft.payment?.trim() || undefined,
+      // 代購／代墊：清掉對象時，已結清的標記也一起清掉
+      owedBy: draft.owedBy?.trim() || undefined,
+      owedSettled: draft.owedBy?.trim() ? draft.owedSettled || undefined : undefined,
       amt: Number(amt) || 0,
       customCat,
       currency: cur,
@@ -765,12 +1033,60 @@ function ExpenseDialog({
       syncPaid(createdId, false)
       if (data.date && data.date < currentPeriod.start) onSavedPast(createdId, periodOf(data.date, cycleDay))
     }
-    onClose()
+    if (syncRecurring && linkedRecurring && recurringSync) {
+      const { id: recurringId, name, amount: before } = linkedRecurring
+      const { later } = recurringSync
+      updateRecurring(recurringId, { amount: newAmt })
+      if (later.length > 0) updateExpenses(later.map((x) => x.id), { amt: newAmt })
+      showToast({
+        message: t('shopping.source.recurringSynced', { name, amount: formatCurrency(newAmt, cur, i18n.resolvedLanguage ?? 'zh-TW') }),
+        action: {
+          label: t('trash.undo'),
+          onClick: () => {
+            const st = useAppStore.getState()
+            st.updateRecurring(recurringId, { amount: before })
+            for (const x of later) st.updateExpenses([x.id], { amt: x.amt })
+          },
+        },
+      })
+    }
+    if (syncSub && linkedSub) {
+      const { id: subId, name, amount: before } = linkedSub
+      updateSubscription(subId, { amount: newAmt })
+      showToast({
+        message: t('shopping.source.subscriptionSynced', { name, amount: formatCurrency(newAmt, cur, i18n.resolvedLanguage ?? 'zh-TW') }),
+        action: { label: t('trash.undo'), onClick: () => useAppStore.getState().updateSubscription(subId, { amount: before }) },
+      })
+    }
+    return true
   }
+  const submit = (e: FormEvent) => {
+    e.preventDefault()
+    if (save()) onClose()
+  }
+  const step = (dir: StepDir) => {
+    if (!dirty || save()) onStep(dir)
+  }
+  const canStep = { prev: pos > 0, next: pos >= 0 && !!stepIds && pos < stepIds.length - 1 }
 
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()} title={expense ? t('shopping.form.editTitle') : t('shopping.form.newTitle')}>
       <form onSubmit={submit} className="grid gap-4">
+        {pos >= 0 && stepIds && stepIds.length > 1 && (
+          <div data-expense-steps className="flex flex-wrap items-center justify-between gap-2">
+            <Button variant="ghost" className="min-h-11 px-3!" disabled={!canStep.prev} autoFocus={stepped === 'prev' && canStep.prev} onClick={() => step('prev')}>
+              <span aria-hidden>‹ </span>
+              {t(dirty ? 'shopping.seen.savePrev' : 'shopping.seen.prev')}
+            </Button>
+            <span role="status" className="text-xs font-semibold text-muted tabular-nums">
+              {t('shopping.seen.position', { n: pos + 1, total: stepIds.length })}
+            </span>
+            <Button variant="ghost" className="min-h-11 px-3!" disabled={!canStep.next} autoFocus={stepped === 'next' && canStep.next} onClick={() => step('next')}>
+              {t(dirty ? 'shopping.seen.saveNext' : 'shopping.seen.next')}
+              <span aria-hidden> ›</span>
+            </Button>
+          </div>
+        )}
         {onSwitchMode && (
           <AddModeTabs
             value="single"
@@ -778,7 +1094,7 @@ function ExpenseDialog({
           />
         )}
         {!expense && <FrequentExpenseChips items={frequent} onPick={pickFrequent} applied={applied} />}
-        <Field label={t('shopping.form.title')} placeholder={t('shopping.form.titlePlaceholder')} value={draft.title} onChange={(e) => set({ title: e.target.value })} autoFocus={!focusAmount} />
+        <Field label={t('shopping.form.title')} placeholder={t('shopping.form.titlePlaceholder')} value={draft.title} onChange={(e) => set({ title: e.target.value })} autoFocus={!focusAmount && !stepped} />
         {error && <p className="-mt-2 text-xs text-[color:var(--hc-text-c2583d)]">{error}</p>}
         <div className="grid grid-cols-2 gap-3">
           <Field
@@ -859,10 +1175,69 @@ function ExpenseDialog({
           </div>
           <PaymentField value={draft.payment ?? ''} onChange={(payment) => set({ payment })} />
           <Field label={t('shopping.form.note')} placeholder={t('shopping.form.notePlaceholder')} value={draft.note ?? ''} onChange={(e) => set({ note: e.target.value })} />
+          {/* 幫別人代購或代墊：填了對象，清單上就會標「待轉帳」，收回錢後在清單上點一下或在這裡勾「已結清」 */}
+          <div className="grid gap-1.5" data-owed-field>
+            <Field label={t('shopping.owed.field')} placeholder={t('shopping.owed.placeholder')} maxLength={40} value={draft.owedBy ?? ''} onChange={(e) => set({ owedBy: e.target.value })} />
+            {draft.owedBy?.trim() ? (
+              <label className="flex items-center gap-2 text-xs text-ink">
+                <input type="checkbox" checked={!!draft.owedSettled} onChange={(e) => set({ owedSettled: e.target.checked })} className="size-4 accent-[color:var(--color-sage)]" />
+                {t('shopping.owed.settledCheckbox')}
+              </label>
+            ) : (
+              <p className="text-[length:calc(11px*var(--fs))] text-muted">{t('shopping.owed.hint')}</p>
+            )}
+          </div>
           <CardColorPicker bgColor={draft.bgColor} titleColor={draft.titleColor} previewText={draft.title.trim()} actual={expenseCardColors(draft)} onChange={set} />
           </div>
         </details>
-        <div className="mt-2 flex gap-2">
+        {expense && (linkedRecurring || linkedSub) && (
+          // 固定支出或訂閱帶入的帳：金額、扣款日要改的話，直接回到原本的設定改，之後每一期都會跟著變
+          <div data-expense-source className="flex flex-wrap items-center gap-2 rounded-(--radius-control) bg-sage-light/60 px-3 py-2 text-xs text-sage-dark">
+            <span className="min-w-0 flex-1">{t(linkedRecurring ? 'shopping.source.fromRecurring' : 'shopping.source.fromSubscription', { name: linkedRecurring?.name ?? linkedSub?.name ?? '' })}</span>
+            {linkedRecurring && onOpenRecurring && (
+              <Button variant="ghost" data-open-recurring onClick={() => onOpenRecurring(linkedRecurring)}>
+                {t('shopping.source.editRecurring')}
+              </Button>
+            )}
+            {linkedSub && (
+              <Button
+                variant="ghost"
+                data-open-subscription
+                onClick={() => {
+                  onClose()
+                  navigate(`/subscriptions?open=${encodeURIComponent(linkedSub.id)}`)
+                }}
+              >
+                {t('shopping.source.editSubscription')}
+              </Button>
+            )}
+            {canSyncRecurring && linkedRecurring && (
+              <label data-sync-recurring className="flex w-full items-center gap-2 text-ink">
+                <input type="checkbox" checked={syncRecurring} onChange={(e) => setSyncRecurringChoice(e.target.checked)} className="size-4 shrink-0 accent-[color:var(--color-sage)]" />
+                {t(laterCount > 0 ? 'shopping.source.syncRecurringLater' : 'shopping.source.syncRecurring', {
+                  n: laterCount,
+                  from: formatCurrency(linkedRecurring.amount, cur, i18n.resolvedLanguage ?? 'zh-TW'),
+                  to: formatCurrency(newAmt, cur, i18n.resolvedLanguage ?? 'zh-TW'),
+                })}
+              </label>
+            )}
+            {canSyncSub && linkedSub && (
+              <label data-sync-subscription className="flex w-full items-center gap-2 text-ink">
+                <input type="checkbox" checked={syncSub} onChange={(e) => setSyncSubChoice(e.target.checked)} className="size-4 accent-[color:var(--color-sage)]" />
+                {t('shopping.source.syncSubscription', {
+                  from: formatCurrency(linkedSub.amount, cur, i18n.resolvedLanguage ?? 'zh-TW'),
+                  to: formatCurrency(newAmt, cur, i18n.resolvedLanguage ?? 'zh-TW'),
+                })}
+              </label>
+            )}
+          </div>
+        )}
+        <div className="mt-2 flex flex-wrap gap-2">
+          {expense && (
+            <Button variant="ghost" data-expense-copy onClick={copyToToday}>
+              {t('shopping.copy.button')}
+            </Button>
+          )}
           {expense && (
             <Button variant="danger" data-expense-delete onClick={deleteExpense}>
               {t('common.delete')}
