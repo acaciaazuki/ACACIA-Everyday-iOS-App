@@ -74,7 +74,7 @@ describe('六大日常使用體驗升級整合驗證', () => {
     const { unmount } = render(<MemoryRouter><TasksPage /></MemoryRouter>)
     fireEvent.click(screen.getByRole('button', { name: '＋ 新增緩緩' }))
     const dlg = screen.getByRole('dialog')
-    fireEvent.change(within(dlg).getByLabelText('待辦事項'), { target: { value: '回診拿藥' } })
+    fireEvent.change(within(dlg).getByLabelText('緩緩事項'), { target: { value: '回診拿藥' } })
     // 從最愛地點一鍵帶入地點
     fireEvent.click(within(dlg).getByRole('button', { name: '家醫科診所' }))
     expect((within(dlg).getByLabelText('地點') as HTMLInputElement).value).toBe('家醫科診所')
@@ -130,7 +130,8 @@ describe('六大日常使用體驗升級整合驗證', () => {
 
     // 重新點開下週的同一系列行程，測試「複製行程」＋帶入最愛地點
     useAppStore.getState().unskipEventOnDate('ev1', today)
-    fireEvent.click(screen.getAllByRole('button', { name: /每週讀書會/ })[0]!)
+    // 月底最後一週跑測試時，這個月只剩今天這一筆，要等畫面更新後才找得到
+    fireEvent.click((await screen.findAllByRole('button', { name: /每週讀書會/ }))[0]!)
     const dlg2 = await screen.findByRole('dialog')
     fireEvent.click(within(dlg2).getByRole('button', { name: '複製行程' }))
     expect(screen.getByRole('dialog', { name: '新增行程（複製）' })).toBeInTheDocument()
@@ -141,7 +142,7 @@ describe('六大日常使用體驗升級整合驗證', () => {
     expect(useAppStore.getState().events[1]?.note).toBe('市立圖書館')
   })
 
-  it('5. 3 天內即將扣款的訂閱在今天頁溫柔提醒，並可一鍵記進帳本且不重複入帳', () => {
+  it('5. 3 天內即將扣款的訂閱在今天頁溫柔提醒，並可一鍵記進記帳簿且不重複入帳', () => {
     const tomorrow = addDays(toLocalISO(), 1)
     useAppStore.setState({
       subscriptionsSeeded: true,
@@ -155,7 +156,7 @@ describe('六大日常使用體驗升級整合驗證', () => {
     expect(within(card).getByText('Netflix')).toBeInTheDocument()
     expect(within(card).getByText(/明天扣款/)).toBeInTheDocument()
 
-    fireEvent.click(within(card).getByRole('button', { name: '記進帳本' }))
+    fireEvent.click(within(card).getByRole('button', { name: '記進記帳簿' }))
     expect(useAppStore.getState().shopping).toHaveLength(1)
     expect(useAppStore.getState().shopping[0]).toMatchObject({
       title: 'Netflix（高級方案）',
