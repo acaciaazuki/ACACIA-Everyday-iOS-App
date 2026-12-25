@@ -54,8 +54,13 @@ final class AppFlowTests: XCTestCase {
 
     func testConsentPersistenceAndReminderWhenClosed() {
         app.launch()
+        // 第一次打開先看到歡迎畫面，按「下一步」才進到同意畫面
+        let next = app.webViews.buttons["下一步"]
+        XCTAssertTrue(next.waitForExistence(timeout: 90), "第一次打開應該先看到歡迎畫面")
+        shot("0-歡迎畫面")
+        next.tap()
         let agree = app.webViews.buttons["同意並開始使用"]
-        XCTAssertTrue(agree.waitForExistence(timeout: 90))
+        XCTAssertTrue(agree.waitForExistence(timeout: 30))
         XCTAssertTrue(element("同意紀錄只存在這台裝置的 App 裡").exists, "同意畫面應該使用 App 的說法")
         shot("1-同意畫面")
         agree.tap()
